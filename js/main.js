@@ -2019,14 +2019,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroFrame = heroSection.querySelector(".portfolio-hero-frame");
   const heroCanvas = heroFrame.querySelector(".portfolio-hero");
   const floatingNav = document.querySelector(".floating-nav");
+  const typedLine = laptopIntro.querySelector(".typed-line");
   const typedPhrase = laptopIntro.querySelector(".typed-phrase");
-  // These phrases appear one at a time in the intro's typing line.
+  // These phrases appear one at a time in the intro's typing line, after "I ".
   const phrases = [
-    "secure company data",
+    "find security flaws before attackers do",
+    "test products like an attacker",
     "build local AI tools",
-    "teach machines Azerbaijani",
-    "turn logs into answers",
   ];
+  // The signature greeting (my name in Allura): the SVG, the name, the swash under it, and
+  // the mask bar that uncovers the outline from left to right.
+  const signature = laptopIntro.querySelector(".signature");
+  const signatureName = signature.querySelector(".signature-name");
+  const signatureSwash = signature.querySelector(".signature-swash");
+  const signatureMask = signature.querySelector("mask");
+  const signatureSweepBar = signature.querySelector(".signature-sweep-bar");
+  // The typing line waits until the signature is finished (or shown at once for reduced motion).
+  let signatureDone = false;
   // Scroll loop state: the pending frame, the smoothed progress drawn on screen (0-1) and the
   // progress the scroll position asks for.
   let animationFrame = 0;
@@ -2487,8 +2496,13 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Restart the typewriter, or show one complete phrase for reduced motion.
+  // Nothing is typed until the signature above it has finished drawing.
   const updateTypewriterMotion = () => {
     window.clearTimeout(typingTimer);
+
+    if (!signatureDone) {
+      return;
+    }
 
     if (reducedMotion.matches) {
       typedPhrase.textContent = phrases[0];
@@ -2500,6 +2514,124 @@ document.addEventListener("DOMContentLoaded", () => {
     deleting = false;
     typedPhrase.textContent = "";
     typingTimer = window.setTimeout(typeNextCharacter, 450);
+  };
+
+  // ===== Laptop intro: signature greeting =====
+  // Refit the signature's SVG to the name as Allura really draws it: measure the text, set the
+  // viewBox around it (with room for the glow and the swash), draw the swash under the name,
+  // and stretch the left-to-right mask over the same area. Called once the font has loaded.
+  const fitSignature = () => {
+    const box = signatureName.getBBox();
+    // The text's baseline (its y attribute) and its font size in SVG units.
+    const baseline = signatureName.y.baseVal[0]?.value ?? 170;
+    const size = parseFloat(window.getComputedStyle(signatureName).fontSize) || 150;
+    // The swash: from 10% to 92% across the name, starting just under the baseline, dipping a
+    // little in the middle and rising toward the end, like a pen flick.
+    const startX = box.x + box.width * 0.1;
+    const endX = box.x + box.width * 0.92;
+    const span = endX - startX;
+    const startY = baseline + size * 0.2;
+    signatureSwash.setAttribute(
+      "d",
+      `M ${startX} ${startY} `
+        + `C ${startX + span * 0.3} ${startY + size * 0.2}, `
+        + `${startX + span * 0.66} ${startY + size * 0.16}, `
+        + `${endX} ${baseline + size * 0.06}`,
+    );
+    // The viewBox: the text's box plus 20 units each side for the glow, down to the swash's
+    // lowest point (about 15% of the font size below its start) plus room for its glow.
+    const left = box.x - 20;
+    const top = box.y - 10;
+    const width = box.width + 40;
+    const bottom = Math.max(box.y + box.height, startY + size * 0.15) + 16;
+    signature.setAttribute("viewBox", `${left} ${top} ${width} ${bottom - top}`);
+    // The mask covers the same area, so its bar sweeps exactly across the name. The bar's
+    // width is left alone here: sweepSignature widens it from 0.
+    for (const element of [signatureMask, signatureSweepBar]) {
+      element.setAttribute("x", String(left));
+      element.setAttribute("y", String(top));
+      element.setAttribute("height", String(bottom - top));
+    }
+    signatureMask.setAttribute("width", String(width));
+    sweepWidth = width;
+  };
+
+  // The left-to-right reveal: widen the mask's bar from 0 to the full viewBox over 3 seconds,
+  // with the same gentle start and stop as the rest of the intro (easeInOut). This runs in
+  // JavaScript because animating SVG mask content with CSS is not reliable in every browser.
+  // `instant` shows the whole name at once (reduced motion).
+  let sweepWidth = 0;
+  const sweepSignature = (instant = false) => {
+    if (instant) {
+      signatureSweepBar.setAttribute("width", String(sweepWidth));
+      return;
+    }
+    const started = performance.now();
+    const step = (now) => {
+      const share = Math.min(1, (now - started) / 3000);
+      signatureSweepBar.setAttribute("width", String(sweepWidth * easeInOut(share)));
+      if (share < 1 && !signature.classList.contains("is-signed")) {
+        window.requestAnimationFrame(step);
+      } else if (share < 1) {
+        // Reduced motion was switched on mid-way: show the rest at once.
+        sweepSignature(true);
+      }
+    };
+    window.requestAnimationFrame(step);
+  };
+
+  // Give the typing line a fixed width: the widest full phrase (with "I " and the caret), in em,
+  // so it scales with the line's own font size and never needs measuring again on resize.
+  // style.css centres the line and starts its text at the left, so it never shifts sideways.
+  const measureTypedWidth = () => {
+    const shown = typedPhrase.textContent;
+    typedLine.style.width = "max-content";
+    let widest = 0;
+    for (const phrase of phrases) {
+      typedPhrase.textContent = phrase;
+      widest = Math.max(widest, typedLine.getBoundingClientRect().width);
+    }
+    typedPhrase.textContent = shown;
+    typedLine.style.removeProperty("width");
+    const fontSize = parseFloat(window.getComputedStyle(typedLine).fontSize) || 16;
+    // A little extra (0.3em) so a rounding difference never wraps the longest phrase.
+    typedLine.style.setProperty("--typed-width", `${widest / fontSize + 0.3}em`);
+  };
+
+  // The signature is finished: show the typing line and start typing. Runs only once.
+  const finishSignature = () => {
+    if (signatureDone) return;
+    signatureDone = true;
+    typedLine.classList.add("is-ready");
+    updateTypewriterMotion();
+  };
+
+  // Start the signature once Allura has loaded, so it is never drawn in a fallback font.
+  // document.fonts.load asks for Allura directly (the SVG text alone might not have started
+  // its download yet) and document.fonts.ready waits for the other fonts, which the typing
+  // line's width depends on. With reduced motion the finished signature, swash and typing line
+  // appear at once; otherwise style.css plays the sequence (.is-signing) and the typing starts
+  // when the swash's animation ends. A timer backs that up in case the event never fires.
+  const startSignature = () => {
+    fitSignature();
+    measureTypedWidth();
+    if (reducedMotion.matches) {
+      signature.classList.add("is-signed");
+      sweepSignature(true);
+      finishSignature();
+      return;
+    }
+    signature.classList.add("is-signing");
+    sweepSignature();
+    signatureSwash.addEventListener("animationend", finishSignature, { once: true });
+    window.setTimeout(finishSignature, 5400);
+  };
+
+  // If reduced motion is switched on while the signature is still drawing, finish it at once.
+  const updateSignatureMotion = () => {
+    if (!reducedMotion.matches || !signature.classList.contains("is-signing")) return;
+    signature.classList.replace("is-signing", "is-signed");
+    finishSignature();
   };
 
   // ===== Laptop intro: scroll loop =====
@@ -2975,12 +3107,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
 
     // Flame Towers: the LED façades at night. Soft, glowing bands of warm orange light rise
-    // slowly up each tower, added to the photo's own light at low strength (at most about 27%),
-    // so the towers' glass always shows through. The bands fade in at the foot and out near the
-    // tip, the outline's edge is feathered by about 2px, and each tower runs at its own pace,
-    // slightly out of step with the others. Drawn on a small canvas covering the three towers.
+    // slowly up each tower, added to the photo's own light at low strength (at most about 13.5%,
+    // half of the earlier 27%, so the scene stays calm), so the towers' glass always shows
+    // through. The bands fade in at the foot and out near the tip, the outline's edge is
+    // feathered by about 4px, and each tower runs at its own pace, slightly out of step with
+    // the others. Drawn on a small canvas covering the three towers.
     const FLAME_AREA = { left: 796, top: 270, width: 148, height: 112 };
-    const FLAME_STRENGTH = 0.27;
+    const FLAME_STRENGTH = 0.135;
     // Each tower: its outline in photo pixels (traced from the photo), how fast the bands
     // rise (px per second), the gap between bands (px) and a phase so the towers differ.
     const towers = [
@@ -3011,7 +3144,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const flameImage = flamePaint.createImageData(FLAME_AREA.width, FLAME_AREA.height);
     const pixelCount = FLAME_AREA.width * FLAME_AREA.height;
 
-    // Soften a mask by about 2px: a small box blur run twice across and twice down, which is
+    // Soften a mask by about 4px: a small box blur run twice across and twice down, which is
     // close to a gaussian. Done once here, never per frame (and without canvas filters, which
     // not every browser supports).
     // Takes a mask (one 0-1 value per pixel) and returns a new, softened Float32Array.
@@ -3020,7 +3153,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const feather = (mask) => {
       const width = FLAME_AREA.width;
       const height = FLAME_AREA.height;
-      const radius = 1;
+      // 2 pixels each side (it was 1), for the softer edges.
+      const radius = 2;
       let source = mask;
       for (let pass = 0; pass < 4; pass += 1) {
         const across = pass % 2 === 0;
@@ -3098,10 +3232,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const rise = (tower.bottom - y) - tower.speed * time
               + 2.2 * Math.sin(x * 0.21 + time * 0.55 + tower.phase);
             const wave = 0.5 + 0.5 * Math.sin((rise / tower.spacing) * Math.PI * 2 + tower.phase);
-            // Cubed, so the bands are soft glows with darker gaps between them; a slow breath
-            // makes the whole façade brighten and dim a little.
+            // Squared (it was cubed), so each band fades more gently into the darker gap
+            // between bands; a slow breath makes the whole façade brighten and dim a little.
             const breath = 0.78 + 0.22 * Math.sin(time * 0.33 + tower.phase);
-            glow = Math.max(glow, wave * wave * wave * breath * ends * mask);
+            glow = Math.max(glow, wave * wave * breath * ends * mask);
           }
           if (glow <= 0) continue;
           // Warm orange (255, 150, 64); only the alpha carries the band's strength.
@@ -3139,6 +3273,25 @@ document.addEventListener("DOMContentLoaded", () => {
       context.restore();
     };
 
+    // A very faint warm glow on the table around the laptop, like lamplight pooling there:
+    // an ellipse centred a little above the shadow, 340 photo pixels wide each side and
+    // squashed to 30% of that, at most 7% strength, added to the photo's light. It is drawn
+    // on this canvas, so it moves with the camera and fades out with the balcony in the dive.
+    const TABLE_GLOW = { x: 658, y: 640, radius: 340, squash: 0.3 };
+    const drawTableGlow = () => {
+      context.save();
+      context.globalAlpha = 1;
+      context.translate(TABLE_GLOW.x, TABLE_GLOW.y);
+      context.scale(1, TABLE_GLOW.squash);
+      const glow = context.createRadialGradient(0, 0, 0, 0, 0, TABLE_GLOW.radius);
+      glow.addColorStop(0, "rgb(255 190 120 / 7%)");
+      glow.addColorStop(0.55, "rgb(255 170 100 / 3.5%)");
+      glow.addColorStop(1, "rgb(255 160 90 / 0%)");
+      context.fillStyle = glow;
+      context.fillRect(-TABLE_GLOW.radius, -TABLE_GLOW.radius, TABLE_GLOW.radius * 2, TABLE_GLOW.radius * 2);
+      context.restore();
+    };
+
     // Draw one moment of the scene. "still" draws a calm frame for reduced motion.
     // `time` is in seconds. Most effects use sine waves of time, each with its own speed and
     // phase, so the movement is smooth and loops forever without any stored state.
@@ -3151,6 +3304,8 @@ document.addEventListener("DOMContentLoaded", () => {
       // Lights add to the photo's own light.
       // ("lighter" adds colours together, which is how real light overlaps.)
       context.globalCompositeOperation = "lighter";
+      // The warm glow on the table comes first, under the other lights.
+      drawTableGlow();
       // Stars: the twinkle is squared so they spend more time dim and flash briefly.
       stars.forEach((star) => {
         const twinkle = still ? 0.7 : 0.5 + 0.5 * Math.sin(time * star.speed + star.phase);
@@ -3508,9 +3663,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof reducedMotion.addEventListener === "function") {
     reducedMotion.addEventListener("change", requestLaptopUpdate);
     reducedMotion.addEventListener("change", updateTypewriterMotion);
+    reducedMotion.addEventListener("change", updateSignatureMotion);
   } else {
     reducedMotion.addListener(requestLaptopUpdate);
     reducedMotion.addListener(updateTypewriterMotion);
+    reducedMotion.addListener(updateSignatureMotion);
   }
 
   // Start from the visitor's current scroll position instead of animating from zero, and draw
@@ -3521,7 +3678,12 @@ document.addEventListener("DOMContentLoaded", () => {
   balconyLife = createBalconyLife();
   currentProgress = readScrollProgress();
   targetProgress = currentProgress;
-  updateTypewriterMotion();
   updateLaptop();
+  // The signature (and after it the typing line) starts once the fonts have loaded. Browsers
+  // without the Font Loading API simply start it straight away.
+  const fontsLoaded = document.fonts
+    ? Promise.all([document.fonts.load('150px "Allura"', "Maryam Sharifova"), document.fonts.ready])
+    : Promise.resolve();
+  fontsLoaded.catch(() => {}).then(startSignature);
 
 });

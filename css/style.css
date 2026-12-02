@@ -174,8 +174,6 @@
   --chrome-logo-mid: #68737a;
   --chrome-logo-shadow: #30383e;
   --screen-frame: #17181a;
-  /* Outline color of the big AI and SEC letters beside the intro laptop. */
-  --detail-outline: rgb(40 45 52 / 46%);
   /* The four fonts, always used through these variables:
      - heading: Fraunces, a serif with an optical-size axis, for every heading
      - body: Source Serif 4, for paragraphs and longer text
@@ -211,7 +209,6 @@
   --hero-primary-button: #f4f4f5;
   --hero-primary-text: #101113;
   --particle-color: rgb(190 214 224 / 45%);
-  --detail-outline: rgb(232 236 240 / 46%);
 }
 
 /* ===== Base styles ===== */
@@ -565,8 +562,11 @@ b {
 .intro-copy {
   position: absolute;
   z-index: 1;
-  /* Keep the greeting above the raised closed laptop. */
+  /* Keep the greeting above the raised closed laptop. It spans the stage's width, so the
+     signature and the fixed-width typing line can each be centred inside it. */
   top: 4%;
+  left: 0;
+  right: 0;
   padding-inline: 1rem;
   text-align: center;
   opacity: var(--intro-opacity);
@@ -588,24 +588,131 @@ b {
   margin: 0 0 0.8rem;
 }
 
-.intro-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  /* Grows with the width (6.4vw, from 2.4rem to 5rem), but never taller than 10% of the window
-     height, so the greeting stays clear of the laptop in short windows. */
-  font-size: min(clamp(2.4rem, 6.4vw, 5rem), 10vh);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+/* ===== Intro signature ===== */
+/* My name as a handwritten signature (index.html has the SVG). It is about 60% of the window
+   wide (90% on phones, see the media queries below) and scales with its viewBox. max-height
+   keeps it clear of the laptop in short, wide windows: the SVG box then keeps its width and
+   the name shrinks to fit, still centred (the default preserveAspectRatio). */
+.signature {
+  display: block;
+  width: 60vw;
+  height: auto;
+  max-height: 22vh;
+  margin: 0 auto;
+  overflow: visible;
 }
 
-/* The line main.js types out letter by letter; min-height keeps its space while it is empty. */
+/* The name starts invisible: no fill and no outline until main.js adds .is-signing (once
+   Allura has loaded) or .is-signed (reduced motion). text-shadow is off because the SVG glow
+   filter does that job. */
+.signature-name {
+  font-family: "Allura", cursive;
+  font-size: 150px;
+  font-weight: 400;
+  /* fill (the Moonlight gradient) and stroke (#fff) are set as attributes in index.html. */
+  fill-opacity: 0;
+  stroke-width: 1px;
+  stroke-opacity: 0;
+  /* The outline is drawn in short dashes that grow until they join into a solid line,
+     while the mask's bar (widened by main.js) uncovers it from left to right. */
+  stroke-dasharray: 0 24;
+  stroke-dashoffset: 24;
+  text-shadow: none;
+}
+
+/* The swash under the name: same gradient, about 1.5px, round ends. Hidden as a dash of
+   length 1 pushed fully off its path (pathLength="1"), until it is drawn. */
+.signature-swash {
+  /* fill none and the gradient stroke are attributes in index.html. */
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* The signing sequence, about 4.9 seconds in all:
+   0-3s     the outline draws from left to right (main.js widens the mask's bar while the
+            dashes below grow);
+   3-3.9s   the gradient fill fades in while the outline fades out;
+   3.9-4.9s the swash draws itself under the name.
+   main.js starts the typing line when the swash has finished. "both" keeps each step's
+   start values during its delay and its end values afterwards. */
+.signature.is-signing .signature-name {
+  animation:
+    signature-outline 3s ease-in-out both,
+    signature-fill 0.9s ease-in-out 3s both;
+}
+
+.signature.is-signing .signature-swash {
+  animation: signature-swash 1s ease-in-out 3.9s both;
+}
+
+/* Finished signature, at once: used for reduced motion. */
+.signature.is-signed .signature-name {
+  fill-opacity: 1;
+  stroke-opacity: 0;
+}
+
+.signature.is-signed .signature-swash {
+  stroke-dashoffset: 0;
+}
+
+/* The outline: visible from the start, its dashes growing from 0 to solid while they move. */
+@keyframes signature-outline {
+  from {
+    stroke-opacity: 1;
+    stroke-dasharray: 0 24;
+    stroke-dashoffset: 24;
+  }
+
+  to {
+    stroke-opacity: 1;
+    stroke-dasharray: 24 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The gradient fill fades in while the outline fades out. Both keyframes list the dash
+   values too, so the outline stays solid while it fades. */
+@keyframes signature-fill {
+  from {
+    fill-opacity: 0;
+    stroke-opacity: 1;
+    stroke-dasharray: 24 0;
+  }
+
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+    stroke-dasharray: 24 0;
+  }
+}
+
+@keyframes signature-swash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The line main.js types out letter by letter; min-height keeps its space while it is empty.
+   It has a fixed width (--typed-width: main.js measures the longest phrase) and is centred,
+   with its text starting at the left, so it never shifts sideways while it types. It stays
+   hidden until the signature is finished (main.js adds .is-ready). */
 .typed-line {
+  width: var(--typed-width, 26em);
+  max-width: 100%;
   min-height: 1.8em;
-  margin: 0.8rem 0 0;
+  margin: 0.8rem auto 0;
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: clamp(0.75rem, 1.7vw, 1.05rem);
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.typed-line.is-ready {
+  opacity: 1;
 }
 
 /* The blinking text cursor: steps(2) switches it on and off with no fade in between. */
@@ -625,17 +732,16 @@ b {
   }
 }
 
-/* ===== Intro side labels ===== */
-/* The big outlined AI and SEC letters on each side of the laptop. They fade with the
+/* ===== Intro corner captions ===== */
+/* Two small mono captions in the bottom corners, at 60% opacity. They fade with the
    greeting. */
 .intro-detail {
   position: absolute;
   z-index: 1;
-  top: 43%;
+  bottom: 5%;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  opacity: var(--intro-opacity);
+  opacity: calc(0.6 * var(--intro-opacity));
 }
 
 /* Each label slides outward, toward its own screen edge, while it fades. */
@@ -655,22 +761,9 @@ b {
   transform: translateX(var(--detail-shift));
 }
 
-.detail-title {
-  color: transparent;
-  font-family: var(--font-heading);
-  /* Grows with the width (7vw, from 3rem to 6rem), but never taller than 13% of the window
-     height, so the letters keep their proportions on short, wide windows. */
-  font-size: min(clamp(3rem, 7vw, 6rem), 13vh);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  /* A quiet white-grey outline (dark grey in light mode) instead of the blue accent. */
-  -webkit-text-stroke: 1px var(--detail-outline);
-}
-
 .detail-caption {
   color: var(--color-text-muted);
-  font-size: clamp(0.48rem, 0.8vw, 0.64rem);
+  font-size: clamp(0.56rem, 0.8vw, 0.68rem);
   white-space: nowrap;
 }
 
@@ -783,6 +876,9 @@ b {
   background:
     linear-gradient(180deg, rgb(4 12 28 / 72%) 0%, rgb(4 12 28 / 38%) 26%, transparent 52%),
     radial-gradient(ellipse 120% 95% at 50% 55%, transparent 58%, rgb(0 0 0 / 42%) 100%);
+  /* A soft vignette along all four edges, on top of the corner darkening above. It lives on
+     the balcony layer, so it fades out with the photo during the dive. */
+  box-shadow: inset 0 0 18vmin 4vmin rgb(2 8 20 / 42%);
   content: "";
 }
 
@@ -796,23 +892,10 @@ b {
 }
 
 .laptop-intro .intro-label,
-.laptop-intro .intro-title,
 .laptop-intro .typed-line,
 .laptop-intro .detail-caption,
 .laptop-intro .scroll-cue {
   color: #fff;
-}
-
-.laptop-intro .intro-title .gradient-text {
-  background-image: none;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-}
-
-/* The outlined AI and SEC letters: a white outline, no fill. */
-.laptop-intro .detail-title {
-  -webkit-text-stroke-color: rgb(255 255 255 / 82%);
-  text-shadow: none;
 }
 
 .laptop-intro .typed-caret {
@@ -2195,8 +2278,9 @@ b {
 }
 
 /* ===== Intro: responsive layout and reduced motion ===== */
-/* Phones (up to 44rem wide): there is no room for the AI and SEC labels, the greeting moves
-   down a little, and the laptop gets smaller rounded corners to suit its smaller size. */
+/* Phones (up to 44rem wide): there is no room for the corner captions, the greeting moves
+   down a little, the signature takes 90% of the width, and the laptop gets smaller rounded
+   corners to suit its smaller size. */
 @media (max-width: 44rem) {
   .intro-detail {
     display: none;
@@ -2206,9 +2290,9 @@ b {
     top: 11%;
   }
 
-  .intro-title {
-    /* The 10svh cap also applies here, so the greeting stays small on a phone held sideways. */
-    font-size: min(clamp(2.2rem, 9vw, 3.2rem), 10svh);
+  .signature {
+    width: 90vw;
+    max-height: 16svh;
   }
 
   .lid-face,
@@ -2217,7 +2301,7 @@ b {
   }
 }
 
-/* Short windows (phones on their side) have no room beside the laptop for the AI and SEC labels.
+/* Short windows (phones on their side) have no room for the corner captions.
    The greeting and the scroll hint move closer to the edges and get smaller, which leaves a
    tall enough band between them for the closed laptop (main.js sizes and places it there). */
 @media (max-height: 540px) {
@@ -2233,8 +2317,8 @@ b {
     margin-bottom: 0.35rem;
   }
 
-  .intro-title {
-    font-size: min(clamp(1.8rem, 5vw, 2.6rem), 9svh);
+  .signature {
+    max-height: 17svh;
   }
 
   .typed-line {
@@ -2253,9 +2337,14 @@ b {
   }
 }
 
-/* Reduced motion: the caret and the scroll line stop blinking and pulsing, and the keys do not
-   animate when pressed. */
+/* Reduced motion: the caret and the scroll line stop blinking and pulsing, the keys do not
+   animate when pressed, and the typing line appears without a fade. (main.js shows the
+   signature already finished.) */
 @media (prefers-reduced-motion: reduce) {
+  .typed-line {
+    transition: none;
+  }
+
   .typed-caret,
   .scroll-cue-line {
     animation: none;

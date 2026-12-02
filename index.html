@@ -23,10 +23,12 @@
     <!-- Connect to the font host early so text appears in the right typeface sooner. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- One request for all four fonts: Fraunces (headings) and Source Serif 4 (body text),
-         both with their optical-size axis (opsz), plus Inter (interface text) and JetBrains Mono
-         (labels and code). display=swap shows text in a fallback font until each one loads. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+    <!-- One request for all five fonts: Allura (the handwritten signature in the Home intro),
+         Fraunces (headings) and Source Serif 4 (body text), both with their optical-size axis
+         (opsz), plus Inter (interface text) and JetBrains Mono (labels and code). display=swap
+         shows text in a fallback font until each one loads; the signature itself waits for
+         Allura (see main.js), so it is never drawn in a fallback font. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <!-- Load the balcony photo early: it is the first thing the Home intro shows. -->
     <link rel="preload" as="image" href="images/balcony-empty.jpg" fetchpriority="high">
@@ -54,28 +56,74 @@
             </div>
           </div>
 
-          <!-- Intro text, which fades away before the lid opens. main.js types the phrases into
-               typed-phrase; the aria-label gives screen readers the full sentence instead of changing letters. -->
+          <!-- Intro text, which fades away before the lid opens. The greeting is my name drawn as a
+               handwritten signature (an SVG in the Allura font): main.js waits for the font, then
+               the outline draws from left to right, the "Moonlight" gradient fills it in, a swash
+               underline draws beneath it, and only then does the typing line start.
+               The real heading for screen readers is the visually hidden h1; the SVG is decoration.
+               main.js types the phrases into typed-phrase; the aria-label gives screen readers the
+               full sentence instead of changing letters. -->
           <div class="intro-copy">
             <p class="intro-label">PORTFOLIO <span aria-hidden="true">·</span> 2026</p>
-            <h1 class="intro-title">Hi, I'm <span class="gradient-text">Maryam.</span></h1>
+            <h1 class="sr-only">Maryam Sharifova</h1>
+            <!-- The viewBox here is only a first guess; main.js refits it to the name's real size
+                 once Allura has loaded, and redraws the swash to match. The SVG is sized by CSS
+                 (about 60% of the window wide, 90% on phones) and scales with its viewBox. -->
+            <svg class="signature" viewBox="0 0 1000 260" aria-hidden="true" focusable="false">
+              <defs>
+                <!-- "Moonlight": white at the top left to pale blue at the bottom right. -->
+                <linearGradient id="signature-moonlight" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffffff"></stop>
+                  <stop offset="1" stop-color="#9ccfff"></stop>
+                </linearGradient>
+                <!-- A very soft blue glow: the shape's blurred silhouette, tinted
+                     rgba(150, 200, 255, 0.35), drawn under the shape itself. -->
+                <filter id="signature-glow" x="-10%" y="-40%" width="120%" height="180%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"></feGaussianBlur>
+                  <feFlood flood-color="rgb(150, 200, 255)" flood-opacity="0.35"></feFlood>
+                  <feComposite in2="blur" operator="in" result="glow"></feComposite>
+                  <feMerge>
+                    <feMergeNode in="glow"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+                <!-- Left-to-right reveal for the outline: a white bar with a feathered right edge
+                     that main.js widens across the name, from nothing to the refitted viewBox. -->
+                <linearGradient id="signature-sweep-edge" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0.94" stop-color="#fff"></stop>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+                </linearGradient>
+                <mask id="signature-sweep" maskUnits="userSpaceOnUse" x="-50" y="-50" width="1100" height="360">
+                  <rect class="signature-sweep-bar" x="0" y="0" width="0" height="260" fill="url(#signature-sweep-edge)"></rect>
+                </mask>
+              </defs>
+              <!-- The paints are attributes here, not CSS, so the url(#...) always points at this
+                   page's gradient (from an external stylesheet it can resolve against the CSS file). -->
+              <g filter="url(#signature-glow)">
+                <!-- The name. style.css animates its stroke (the outline drawing itself) and then
+                     its fill (the gradient fading in as the outline fades out). -->
+                <text class="signature-name" x="500" y="170" text-anchor="middle" fill="url(#signature-moonlight)" stroke="#ffffff" mask="url(#signature-sweep)">Maryam Sharifova</text>
+                <!-- The swash under the name, in the same gradient; pathLength="1" lets style.css
+                     draw it with a dash of length 1. -->
+                <path class="signature-swash" d="M 180 215 C 380 245, 640 240, 840 200" pathLength="1" fill="none" stroke="url(#signature-moonlight)"></path>
+              </g>
+            </svg>
             <p
               class="typed-line"
-              aria-label="I secure company data, build local AI tools, teach machines Azerbaijani, and turn logs into answers."
+              aria-label="I find security flaws before attackers do, test products like an attacker, and build local AI tools."
             >
               <span aria-hidden="true">I </span><span class="typed-phrase" aria-hidden="true"></span><span class="typed-caret" aria-hidden="true"></span>
             </p>
           </div>
 
-          <!-- Desktop-only labels frame the laptop and introduce its themes. -->
+          <!-- Two small captions in the bottom corners name the site's two themes. They fade with
+               the greeting and are hidden on phones. -->
           <aside class="intro-detail intro-detail-left" aria-hidden="true">
-            <span class="detail-title">AI</span>
             <span class="detail-caption">LOCAL LLMS · RAG · SPEECH</span>
           </aside>
 
           <aside class="intro-detail intro-detail-right" aria-hidden="true">
-            <span class="detail-title">SEC</span>
-            <span class="detail-caption">DLP · SIEM · INSIDER RISK</span>
+            <span class="detail-caption">PENTESTING · PRODUCT SECURITY</span>
           </aside>
 
           <!-- Scroll hint. main.js places it just above the laptop on the table, pointing down at it. -->
