@@ -620,22 +620,11 @@ b {
   text-shadow: none;
 }
 
-/* The swash under the name: same gradient, about 1.5px, round ends. Hidden as a dash of
-   length 1 pushed fully off its path (pathLength="1"), until it is drawn. */
-.signature-swash {
-  /* fill none and the gradient stroke are attributes in index.html. */
-  stroke-width: 1.5px;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-/* The signing sequence, about 4.9 seconds in all:
+/* The signing sequence, about 3.9 seconds in all:
    0-3s     the outline draws from left to right (main.js widens the mask's bar while the
             dashes below grow);
-   3-3.9s   the gradient fill fades in while the outline fades out;
-   3.9-4.9s the swash draws itself under the name.
-   main.js starts the typing line when the swash has finished. "both" keeps each step's
+   3-3.9s   the gradient fill fades in while the outline fades out.
+   main.js starts the typing line as soon as the fill has finished. "both" keeps each step's
    start values during its delay and its end values afterwards. */
 .signature.is-signing .signature-name {
   animation:
@@ -643,18 +632,10 @@ b {
     signature-fill 0.9s ease-in-out 3s both;
 }
 
-.signature.is-signing .signature-swash {
-  animation: signature-swash 1s ease-in-out 3.9s both;
-}
-
 /* Finished signature, at once: used for reduced motion. */
 .signature.is-signed .signature-name {
   fill-opacity: 1;
   stroke-opacity: 0;
-}
-
-.signature.is-signed .signature-swash {
-  stroke-dashoffset: 0;
 }
 
 /* The outline: visible from the start, its dashes growing from 0 to solid while they move. */
@@ -688,24 +669,24 @@ b {
   }
 }
 
-@keyframes signature-swash {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* The line main.js types out letter by letter; min-height keeps its space while it is empty.
    It has a fixed width (--typed-width: main.js measures the longest phrase) and is centred,
    with its text starting at the left, so it never shifts sideways while it types. It stays
-   hidden until the signature is finished (main.js adds .is-ready). */
+   hidden until the signature is finished (main.js adds .is-ready).
+   Cormorant Garamond italic 400, a soft blue-white (set in .laptop-intro .typed-line) to suit
+   the Moonlight signature. 1.25rem on desktop, scaled down with the width to 0.95rem on
+   phones. */
 .typed-line {
   width: var(--typed-width, 26em);
   max-width: 100%;
   min-height: 1.8em;
   margin: 0.8rem auto 0;
   color: var(--color-text-muted);
-  font-family: var(--font-body);
-  font-size: clamp(0.75rem, 1.7vw, 1.05rem);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   text-align: left;
   opacity: 0;
   transition: opacity 0.5s ease;
@@ -892,14 +873,20 @@ b {
 }
 
 .laptop-intro .intro-label,
-.laptop-intro .typed-line,
 .laptop-intro .detail-caption,
 .laptop-intro .scroll-cue {
   color: #fff;
 }
 
+/* The typing line: a soft light blue-white that matches the Moonlight signature. */
+.laptop-intro .typed-line {
+  color: rgb(225 236 250 / 85%);
+}
+
+/* The typing cursor: a thin 1px line in the signature's pale blue. */
 .laptop-intro .typed-caret {
-  background: #fff;
+  width: 1px;
+  background: #9ccfff;
 }
 
 /* The hint sits just above the laptop on the table (main.js sets --cue-x and --cue-bottom),
@@ -2324,7 +2311,7 @@ b {
   .typed-line {
     min-height: 1.5em;
     margin-top: 0.3rem;
-    font-size: 0.72rem;
+    font-size: 0.9rem;
   }
 
   .scroll-cue {

@@ -2027,11 +2027,10 @@ document.addEventListener("DOMContentLoaded", () => {
     "test products like an attacker",
     "build local AI tools",
   ];
-  // The signature greeting (my name in Allura): the SVG, the name, the swash under it, and
-  // the mask bar that uncovers the outline from left to right.
+  // The signature greeting (my name in Allura): the SVG, the name, and the mask bar that
+  // uncovers the outline from left to right.
   const signature = laptopIntro.querySelector(".signature");
   const signatureName = signature.querySelector(".signature-name");
-  const signatureSwash = signature.querySelector(".signature-swash");
   const signatureMask = signature.querySelector("mask");
   const signatureSweepBar = signature.querySelector(".signature-sweep-bar");
   // The typing line waits until the signature is finished (or shown at once for reduced motion).
@@ -2518,32 +2517,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ===== Laptop intro: signature greeting =====
   // Refit the signature's SVG to the name as Allura really draws it: measure the text, set the
-  // viewBox around it (with room for the glow and the swash), draw the swash under the name,
-  // and stretch the left-to-right mask over the same area. Called once the font has loaded.
+  // viewBox around it (with room for the glow), and stretch the left-to-right mask over the
+  // same area. Called once the font has loaded.
   const fitSignature = () => {
     const box = signatureName.getBBox();
-    // The text's baseline (its y attribute) and its font size in SVG units.
-    const baseline = signatureName.y.baseVal[0]?.value ?? 170;
-    const size = parseFloat(window.getComputedStyle(signatureName).fontSize) || 150;
-    // The swash: from 10% to 92% across the name, starting just under the baseline, dipping a
-    // little in the middle and rising toward the end, like a pen flick.
-    const startX = box.x + box.width * 0.1;
-    const endX = box.x + box.width * 0.92;
-    const span = endX - startX;
-    const startY = baseline + size * 0.2;
-    signatureSwash.setAttribute(
-      "d",
-      `M ${startX} ${startY} `
-        + `C ${startX + span * 0.3} ${startY + size * 0.2}, `
-        + `${startX + span * 0.66} ${startY + size * 0.16}, `
-        + `${endX} ${baseline + size * 0.06}`,
-    );
-    // The viewBox: the text's box plus 20 units each side for the glow, down to the swash's
-    // lowest point (about 15% of the font size below its start) plus room for its glow.
+    // The viewBox: the text's box plus 20 units each side and 16 below for the glow.
     const left = box.x - 20;
     const top = box.y - 10;
     const width = box.width + 40;
-    const bottom = Math.max(box.y + box.height, startY + size * 0.15) + 16;
+    const bottom = box.y + box.height + 16;
     signature.setAttribute("viewBox", `${left} ${top} ${width} ${bottom - top}`);
     // The mask covers the same area, so its bar sweeps exactly across the name. The bar's
     // width is left alone here: sweepSignature widens it from 0.
@@ -2607,11 +2589,12 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Start the signature once Allura has loaded, so it is never drawn in a fallback font.
-  // document.fonts.load asks for Allura directly (the SVG text alone might not have started
-  // its download yet) and document.fonts.ready waits for the other fonts, which the typing
-  // line's width depends on. With reduced motion the finished signature, swash and typing line
-  // appear at once; otherwise style.css plays the sequence (.is-signing) and the typing starts
-  // when the swash's animation ends. A timer backs that up in case the event never fires.
+  // document.fonts.load asks for Allura and Cormorant Garamond italic directly (text that is
+  // still hidden might not have started its download yet), and document.fonts.ready waits for
+  // the other fonts; the typing line's width is measured in Cormorant, so it must be loaded.
+  // With reduced motion the finished signature and typing line appear at once; otherwise
+  // style.css plays the sequence (.is-signing) and the typing starts as soon as the fill's
+  // fade-in ends. A timer backs that up in case the event never fires.
   const startSignature = () => {
     fitSignature();
     measureTypedWidth();
@@ -2623,8 +2606,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     signature.classList.add("is-signing");
     sweepSignature();
-    signatureSwash.addEventListener("animationend", finishSignature, { once: true });
-    window.setTimeout(finishSignature, 5400);
+    // The name has two animations (outline, then fill); only the end of the fill counts.
+    signatureName.addEventListener("animationend", (event) => {
+      if (event.animationName === "signature-fill") finishSignature();
+    });
+    window.setTimeout(finishSignature, 4400);
   };
 
   // If reduced motion is switched on while the signature is still drawing, finish it at once.
@@ -3682,7 +3668,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // The signature (and after it the typing line) starts once the fonts have loaded. Browsers
   // without the Font Loading API simply start it straight away.
   const fontsLoaded = document.fonts
-    ? Promise.all([document.fonts.load('150px "Allura"', "Maryam Sharifova"), document.fonts.ready])
+    ? Promise.all([
+      document.fonts.load('150px "Allura"', "Maryam Sharifova"),
+      document.fonts.load('italic 400 20px "Cormorant Garamond"', phrases.join(" ")),
+      document.fonts.ready,
+    ])
     : Promise.resolve();
   fontsLoaded.catch(() => {}).then(startSignature);
 
