@@ -589,17 +589,29 @@ b {
 }
 
 /* ===== Intro signature ===== */
-/* My name as a handwritten signature (index.html has the SVG). It is about 60% of the window
-   wide (90% on phones, see the media queries below) and scales with its viewBox. max-height
-   keeps it clear of the laptop in short, wide windows: the SVG box then keeps its width and
-   the name shrinks to fit, still centred (the default preserveAspectRatio). */
+/* My name as a handwritten signature (index.html has the SVG). It is sized by both the
+   window's width and its height, so it fits on any window shape with the label above and the
+   typing line below: 60% of the width, but never taller than 22% of the screen height
+   (--signature-max-height), and never wider than 1200px. The SVG box keeps exactly the name's
+   shape (--signature-aspect, the viewBox's width / height; main.js updates it if the browser
+   measures the name a little differently), so the name always fills it edge to edge.
+   Phones and short windows change only the two limits (see the media queries below). */
 .signature {
+  --signature-aspect: 5.15;
+  --signature-share: 60vw;
+  --signature-max-height: 22vh;
   display: block;
-  width: 60vw;
+  width: min(var(--signature-share), var(--signature-max-height) * var(--signature-aspect), 1200px);
   height: auto;
-  max-height: 22vh;
+  aspect-ratio: var(--signature-aspect);
   margin: 0 auto;
   overflow: visible;
+}
+
+@supports (height: 1svh) {
+  .signature {
+    --signature-max-height: 22svh;
+  }
 }
 
 /* The name starts invisible: no fill and no outline until main.js adds .is-signing (once
@@ -2301,8 +2313,8 @@ b {
   }
 
   .signature {
-    width: 90vw;
-    max-height: 16svh;
+    --signature-share: 90vw;
+    --signature-max-height: 16svh;
   }
 
   .lid-face,
@@ -2328,7 +2340,7 @@ b {
   }
 
   .signature {
-    max-height: 17svh;
+    --signature-max-height: 17svh;
   }
 
   .typed-line {

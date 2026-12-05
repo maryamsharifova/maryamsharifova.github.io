@@ -2518,15 +2518,31 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===== Laptop intro: signature greeting =====
   // Refit the signature's SVG to the name as Allura really draws it: measure the text, set the
   // viewBox around it (with room for the glow), and stretch the left-to-right mask over the
-  // same area. Called once the font has loaded.
+  // same area. Called once the font has loaded, and again on resize until a measurement works.
+  //
+  // getBBox can return an empty or tiny box when the text has no layout at that moment (seen
+  // in Chrome's responsive mode). A viewBox built from that is a few units wide, which blows
+  // the 150px name up far past the screen. So a box is used only if it is a sensible size for
+  // "Maryam Sharifova" at 150px (in Allura it is about 1060 x 186 units); otherwise the
+  // viewBox written in index.html (the same measurement, made in advance) stays.
+  let signatureFitted = false;
   const fitSignature = () => {
-    const box = signatureName.getBBox();
+    let box;
+    try {
+      box = signatureName.getBBox();
+    } catch {
+      return;
+    }
+    if (!(box.width > 600 && box.width < 1800 && box.height > 100 && box.height < 400)) return;
+    signatureFitted = true;
     // The viewBox: the text's box plus 20 units each side and 16 below for the glow.
     const left = box.x - 20;
     const top = box.y - 10;
     const width = box.width + 40;
     const bottom = box.y + box.height + 16;
     signature.setAttribute("viewBox", `${left} ${top} ${width} ${bottom - top}`);
+    // style.css sizes the SVG box with this shape, so the box always matches the name.
+    signature.style.setProperty("--signature-aspect", String(width / (bottom - top)));
     // The mask covers the same area, so its bar sweeps exactly across the name. The bar's
     // width is left alone here: sweepSignature widens it from 0.
     for (const element of [signatureMask, signatureSweepBar]) {
@@ -2536,13 +2552,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     signatureMask.setAttribute("width", String(width));
     sweepWidth = width;
+    // Keep a finished (or partly drawn) bar in step with the new width.
+    const shown = parseFloat(signatureSweepBar.getAttribute("width")) || 0;
+    if (shown > width || signatureDone) signatureSweepBar.setAttribute("width", String(width));
   };
+  // The width the sweep covers: the viewBox in index.html until fitSignature measures it.
+  let sweepWidth = signature.viewBox.baseVal.width || 1102;
+  window.addEventListener("resize", () => {
+    if (!signatureFitted && document.fonts?.check('150px "Allura"')) fitSignature();
+  }, { passive: true });
 
   // The left-to-right reveal: widen the mask's bar from 0 to the full viewBox over 3 seconds,
   // with the same gentle start and stop as the rest of the intro (easeInOut). This runs in
   // JavaScript because animating SVG mask content with CSS is not reliable in every browser.
   // `instant` shows the whole name at once (reduced motion).
-  let sweepWidth = 0;
   const sweepSignature = (instant = false) => {
     if (instant) {
       signatureSweepBar.setAttribute("width", String(sweepWidth));
@@ -2606,6 +2629,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     signature.classList.add("is-signing");
     sweepSignature();
+    // If the first measurement failed, try again on the next frame, once layout has run.
+    if (!signatureFitted) window.requestAnimationFrame(fitSignature);
     // The name has two animations (outline, then fill); only the end of the fill counts.
     signatureName.addEventListener("animationend", (event) => {
       if (event.animationName === "signature-fill") finishSignature();

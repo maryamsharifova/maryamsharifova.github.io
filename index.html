@@ -67,10 +67,11 @@
           <div class="intro-copy">
             <p class="intro-label">PORTFOLIO <span aria-hidden="true">·</span> 2026</p>
             <h1 class="sr-only">Maryam Sharifova</h1>
-            <!-- The viewBox here is only a first guess; main.js refits it to the name's real size
-                 once Allura has loaded. The SVG is sized by CSS
-                 (about 60% of the window wide, 90% on phones) and scales with its viewBox. -->
-            <svg class="signature" viewBox="0 0 1000 220" aria-hidden="true" focusable="false">
+            <!-- The viewBox is the name's real size in Allura at 150px (measured in Chrome), with
+                 room for the glow, so the first paint is already right. main.js remeasures it once
+                 Allura has loaded and keeps the new box only if it is a sensible size. style.css
+                 sizes the SVG by both the window's width and height, using this shape. -->
+            <svg class="signature" viewBox="-46 40 1102 214" aria-hidden="true" focusable="false">
               <defs>
                 <!-- "Moonlight": white at the top left to pale blue at the bottom right. -->
                 <linearGradient id="signature-moonlight" x1="0" y1="0" x2="1" y2="1">
@@ -94,8 +95,8 @@
                   <stop offset="0.94" stop-color="#fff"></stop>
                   <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
                 </linearGradient>
-                <mask id="signature-sweep" maskUnits="userSpaceOnUse" x="-50" y="-50" width="1100" height="360">
-                  <rect class="signature-sweep-bar" x="0" y="0" width="0" height="260" fill="url(#signature-sweep-edge)"></rect>
+                <mask id="signature-sweep" maskUnits="userSpaceOnUse" x="-46" y="40" width="1102" height="214">
+                  <rect class="signature-sweep-bar" x="-46" y="40" width="0" height="214" fill="url(#signature-sweep-edge)"></rect>
                 </mask>
               </defs>
               <!-- The paints are attributes here, not CSS, so the url(#...) always points at this
