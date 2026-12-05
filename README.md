@@ -16,9 +16,9 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 - **Home** (`index.html`): one long page that opens on a "living photo" of a balcony at night in Baku, with a closed laptop on the table. My name, "Maryam Sharifova", is drawn as a handwritten signature: its outline draws itself from left to right, a white-to-pale-blue "Moonlight" gradient fills it in with a soft blue glow, and then a line in an elegant italic types out a few short phrases ("I find security flaws before attackers do", "I test products like an attacker", "I build local AI tools"). Two small captions sit in the bottom corners (on wider screens), and a soft vignette frames the scene. The photo has twinkling stars, city lights, glints on the bay, glowing lamps and candles, a faint warm glow on the table, the Flame Towers' gentle LED flames and steam from a coffee cup. As you scroll, the laptop lid opens, the keys type "MARYAM", the camera moves in, and the view dives into the screen until the portfolio hero fills the window: my name, a short intro and a photo of me at the Bir ecosystem office in Baku, shown as a large card with rounded corners (on phones it is smaller and sits above the text). Below the hero come the same sections as the separate pages: About, Projects, Resume, Security lab and Contact.
 - **About** (`about.html`): a short biography, my skills, and a small terminal that runs only in the browser and answers a fixed set of commands (`help`, `whoami`, `skills`, `projects`, `open`, `contact`, `lab` and more).
 - **Projects** (`projects.html`): six projects, each on its own card with a photo or screenshot (or a small live visual when there is no photo). On a wide screen the cards pin in place and slide sideways as you scroll. Clicking a card opens a macOS-style window with more details. The logic gates window also has a small demo: a "Press the button" control switches between two Tinkercad pictures of our NOT gate. You can link to a single project with `#p1` to `#p6`. The projects are in this order:
-  1. Plant-health vision for Agrohub (`#p1`)
+  1. Plant-health computer vision research, for an agritech app (`#p1`)
   2. Speech-to-text API for Azerbaijani (`#p2`)
-  3. Local LLM chatbot, running a local model (Qwen 2.5 3B) in LM Studio (`#p3`)
+  3. Running an LLM locally: a local model (Qwen 2.5 3B) on my own computer with LM Studio, connected to Telegram, WhatsApp and MCP (`#p3`)
   4. Logic gates (`#p4`)
   5. Hour of AI (`#p5`)
   6. Line-following robot with LEGO EV3 (`#p6`)
@@ -63,10 +63,10 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
     ├── favicon-512.png    # 512 px PNG favicon for large displays (MS monogram)
     ├── apple-touch-icon.png  # 180 px icon for iPhone and iPad home screens (MS monogram)
     └── projects/          # Project photos and screenshots (see below)
-        ├── agrohub-code.png   # 01 Vision: the Python code that called the Kindwise API (in the window)
-        ├── agrohub-leaf.jpg   # 01 Vision: the plant-health API's JSON response
+        ├── plant-health-code.png      # 01 Vision: the Python code that called the Kindwise API (in the window)
+        ├── plant-health-response.jpg  # 01 Vision: the plant-health API's JSON response
         ├── speech-api.jpg     # 02 Speech: terminal screenshot of my speech-to-text API (redacted)
-        ├── chatbot.png        # 03 Local AI: my Telegram bot's commands and status
+        ├── local-llm.png      # 03 Local AI: my local LLM's commands and status in Telegram
         ├── logic-gates.jpg    # 04 Logic gates: our team's real breadboard
         ├── not-gate-off.png   # 04 Logic gates demo: Tinkercad NOT gate, button pressed, LED off
         ├── not-gate-on.png    # 04 Logic gates demo: Tinkercad NOT gate, button released, LED on
@@ -80,14 +80,14 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 
 | Project | File name | How it is shown |
 | --- | --- | --- |
-| 1. Plant-health vision for Agrohub | `agrohub-leaf.jpg` | The card shows the top of the screenshot; the window shows all of it at full width in a scrollable area |
+| 1. Plant-health computer vision research | `plant-health-response.jpg` | The card shows the top of the screenshot; the window shows all of it at full width in a scrollable area |
 | 2. Speech-to-text API for Azerbaijani | `speech-api.jpg` | The whole screenshot on a black background |
-| 3. Local LLM chatbot | `chatbot.png` | The whole screenshot on a dark navy background |
+| 3. Running an LLM locally | `local-llm.png` | The whole screenshot on a dark navy background |
 | 4. Logic gates | `logic-gates.jpg` | Photo filling the frame, aimed at the circuit and its LED |
 | 5. Hour of AI | `hour-of-ai.jpg` | Photo filling the frame, aimed at our team and the children |
 | 6. Line-following robot with LEGO EV3 | `ev3-robot.jpg` | Photo filling the frame, aimed at the robot and its colour sensor |
 
-The Agrohub window also shows `agrohub-code.png`, a screenshot of the Python code that called the Kindwise API, above the response screenshot. The logic gates window also uses `not-gate-on.png` and `not-gate-off.png` for its NOT gate demo.
+The plant-health window also shows `plant-health-code.png`, a screenshot of the Python code that called the Kindwise API, above the response screenshot. The logic gates window also uses `not-gate-on.png` and `not-gate-off.png` for its NOT gate demo.
 
 ## Run it locally
 

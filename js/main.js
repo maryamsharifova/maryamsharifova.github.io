@@ -553,7 +553,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // (data-photo), for example showing whole screenshots on a dark background.
     const projectPhotos = [
       {
-        file: "agrohub-leaf.jpg",
+        file: "plant-health-response.jpg",
         alt: "Screenshot of the plant-health API's JSON response for a wheat disease, Septoria nodorum blotch (Parastagonospora nodorum): its common names, a description, eight symptoms, severity, and prevention, chemical and biological treatment advice, ending with the status COMPLETED.",
       },
       {
@@ -561,8 +561,8 @@ document.addEventListener("DOMContentLoaded", () => {
         alt: "Terminal screenshot of my speech-to-text API: two curl requests send a WAV and an MP4 call recording to the azerbaijani-whisper model and get JSON back with success true, the file type, the confidential transcript removed, and processing times of 19.07 and 11.73 seconds. The file names are hidden.",
       },
       {
-        file: "chatbot.png",
-        alt: "Screenshots of my Telegram bot, my local llm: its /help reply lists the commands in Azerbaijani (status, ping, myip, hostname, uptime, disk, defender, firewall, nmap and open cmd); the messages open cmd and open cmd and ping google.com open a terminal; and /status replies that the bot is running the model qwen2.5-3b-instruct through LM Studio on localhost.",
+        file: "local-llm.png",
+        alt: "Screenshots of my local LLM connected to Telegram: its /help reply lists the commands in Azerbaijani (status, ping, myip, hostname, uptime, disk, defender, firewall, nmap and open cmd); the messages open cmd and open cmd and ping google.com open a terminal; and /status replies that the bot is running the model qwen2.5-3b-instruct through LM Studio on localhost.",
       },
       {
         file: "logic-gates.jpg",
@@ -590,7 +590,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!response.ok) return;
         const image = document.createElement("img");
         image.className = "project-photo";
-        // "agrohub-leaf.jpg" → data-photo="agrohub-leaf", the hook style.css uses to frame it.
+        // "plant-health-response.jpg" → data-photo="plant-health-response", the hook style.css uses to frame it.
         image.dataset.photo = file.replace(/\.\w+$/, "");
         image.src = photoPath;
         image.alt = alt;
@@ -689,17 +689,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const dialogHighlights = dialog.querySelector(".project-dialog-highlights");
       // Folder names for the titlebar path and the bullet points for each window, in the same
       // order as the cards on the page.
-      const projectSlugs = ["plant-health-agrohub", "speech-to-text", "local-llm-chatbot", "logic-gates", "hour-of-ai", "lego-ev3-robot"];
+      const projectSlugs = ["plant-health-vision", "speech-to-text", "local-llm", "logic-gates", "hour-of-ai", "lego-ev3-robot"];
       const highlights = [
         ["Compared more than ten plant-health APIs.", "Reviewed Kindwise, Plantix, and Agrio.", "Tested crops grown in Azerbaijan.", "Recommended Kindwise for crop and disease identification.", "Returned confidence scores and treatment advice as JSON."],
         ["Benchmarked five Hugging Face models on a real Azerbaijani phone call.", "Compared WAV and MP4 audio inputs.", "SeamlessM4T v2 produced the most accurate transcript.", "Built a Python REST endpoint with FFmpeg conversion.", "Traced output differences to missing decoding parameters."],
-        ["Runs a local model (Qwen 2.5 3B) in LM Studio on my own machine.", "Connected the assistant to Telegram and WhatsApp.", "Added MCP tools for connected workflows.", "Embedded the chatbot into a website I built."],
+        ["Ran a local model (Qwen 2.5 3B) on my own computer with LM Studio.", "Connected it to Telegram and WhatsApp.", "Connected it to MCP tools."],
         ["Built AND, OR, and NOT gates with a team.", "Used transistors and resistors on a breadboard.", "Read inputs with push buttons.", "Displayed each gate output with an LED."],
-        ["Taught a one-hour AI and coding lesson as a team.", "Used Microsoft MakeCode block programming.", "Helped children build and run their own program.", "Each participant earned a certificate."],
-        ["Built a LEGO Mindstorms EV3 robot in ADA's MakerSpace.", "Programmed the robot with MakeCode blocks and JavaScript.", "Followed a predefined track autonomously.", "Used the gyro sensor for accurate turns."],
+        ["We taught a one-hour AI and coding lesson as a team.", "Used Microsoft MakeCode block programming.", "Helped children build and run their own program.", "Each participant earned a certificate."],
+        ["Built a LEGO Mindstorms EV3 robot in ADA's MakerSpace.", "Programmed the robot with MakeCode blocks and JavaScript.", "Followed a predefined line on its own.", "Used its colour sensor to stay on the line."],
       ];
 
-      // ----- Agrohub request code (plant-health window) -----
+      // ----- Plant-health request code (plant-health window) -----
       // A small file-name tab for the top of a framed screenshot ("request.py", "response.json").
       const createCodeTab = (fileName) => {
         const tab = document.createElement("div");
@@ -709,16 +709,16 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       // The "request.py" window: a screenshot of the Python code I used to call the Kindwise
-      // API (images/projects/agrohub-code.png), under its file-name tab, with a one-line
+      // API (images/projects/plant-health-code.png), under its file-name tab, with a one-line
       // caption. style.css scales the image to the column's width, so it never scrolls sideways.
-      const createAgrohubCode = () => {
+      const createPlantHealthCode = () => {
         const block = document.createElement("figure");
-        block.className = "agrohub-code";
+        block.className = "plant-health-code";
         const codeWindow = document.createElement("div");
         codeWindow.className = "code-window";
         const image = document.createElement("img");
-        image.className = "agrohub-code-image";
-        image.src = "images/projects/agrohub-code.png";
+        image.className = "plant-health-code-image";
+        image.src = "images/projects/plant-health-code.png";
         image.alt = "Python code that sends a wheat leaf photo to the Kindwise Crop Health API and prints the JSON result";
         // The file's own size, so the browser keeps its space before it loads (no jump).
         image.width = 1081;
@@ -837,13 +837,13 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         });
         dialogVisual.replaceChildren(visualCopy);
-        // style.css sizes some windows differently by project (the scrollable Agrohub
+        // style.css sizes some windows differently by project (the scrollable plant-health
         // screenshot, the logic gates photo with its NOT gate demo below it).
         dialogVisual.dataset.project = projectSlugs[projectIndex];
 
-        // The tall Agrohub screenshot is shown whole, at full width, in a scrollable area. It can
+        // The tall plant-health screenshot is shown whole, at full width, in a scrollable area. It can
         // be focused, so keyboard users can scroll it with the arrow keys too.
-        if (visualCopy.querySelector('.project-photo[data-photo="agrohub-leaf"]')) {
+        if (visualCopy.querySelector('.project-photo[data-photo="plant-health-response"]')) {
           visualCopy.tabIndex = 0;
           visualCopy.setAttribute("role", "region");
           visualCopy.setAttribute("aria-label", "Full API response screenshot, scrollable");
@@ -854,9 +854,9 @@ document.addEventListener("DOMContentLoaded", () => {
           dialogVisual.replaceChildren(responseWindow);
         }
 
-        // The Agrohub window starts with the screenshot of the Python code that called the
+        // The plant-health window starts with the screenshot of the Python code that called the
         // Kindwise API, above the response screenshot.
-        if (projectSlugs[projectIndex] === "plant-health-agrohub") dialogVisual.prepend(createAgrohubCode());
+        if (projectSlugs[projectIndex] === "plant-health-vision") dialogVisual.prepend(createPlantHealthCode());
 
         // The logic gates window gets the Tinkercad NOT gate demo under the real photo.
         if (projectSlugs[projectIndex] === "logic-gates") dialogVisual.append(createNotGateDemo());
@@ -1241,9 +1241,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let historyIndex = 0;
     // In the same order as the project cards, so "open N" opens card N (#pN).
     const projectNames = [
-      "Plant-health vision for Agrohub",
+      "Plant-health computer vision research",
       "Speech-to-text API for Azerbaijani",
-      "Local LLM chatbot",
+      "Running an LLM locally",
       "Logic gates",
       "Hour of AI",
       "Line-following robot with LEGO EV3",
@@ -1392,7 +1392,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (command === "whoami" || command === "cat about.txt") {
         writeLine(whoAmI);
       } else if (command === "skills") {
-        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  Python, REST APIs, HTML & CSS, Flutter, SQL\nTOOLS\n  Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git, Linux");
+        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  HTML & CSS (proficient), Flutter (intermediate), SQL (intermediate), Python (beginner), JavaScript (beginner), REST APIs\nTOOLS\n  Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git, Linux");
       } else if (command === "projects") {
         projectNames.forEach((name, index) => {
           writeProjectLink(`${index + 1}. ${name} · open ${index + 1}`, index + 1);
@@ -1415,7 +1415,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else if (command === "experience") {
         // Newest first: the current job at Bir ecosystem, then the finished RAM Holding internship.
-        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nJoined the Product Security team in the Information Security Department.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
+        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nPerform penetration tests on the company's products as part of the Product Security team.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
       } else if (command === "education") {
         writeLine("BSc Computer Engineering · ADA University · Baku, Azerbaijan · Expected 2030");
       } else if (command === "languages") {

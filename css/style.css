@@ -297,7 +297,7 @@ b {
 .site-footer,
 .detail-caption,
 .mail-meta,
-.agrohub-code figcaption,
+.plant-health-code figcaption,
 .project-dialog-close:hover::after {
   font-family: var(--font-ui);
 }
@@ -1563,6 +1563,20 @@ b {
      (3.6rem and 3rem) that still clears the bar and labels, and a 7rem cap. */
   --hero-bar-height: clamp(3.6rem, 9svh, 7rem);
   --hero-foot-space: clamp(3rem, 9svh, 7rem);
+  /* Keep that space free for the labels as real padding. When the content fits one screen
+     nothing changes (.hero-main's min-height already leaves exactly this space). When it is
+     taller than the screen, as on a short laptop such as 1280x720, the hero grows and the
+     labels used to land on the photo; now they still sit in their own band below it.
+     Phones and short screens lay this out their own way (padding reset below). */
+  padding-bottom: var(--hero-foot-space);
+}
+
+/* Phones and phones on their side reserve the labels' space with their own .hero-main padding
+   and min-height (see their media queries below), so the band above is not added there. */
+@media (max-width: 44rem), (orientation: landscape) and (max-height: 540px) {
+  .portfolio-hero {
+    padding-bottom: 0;
+  }
 }
 
 /* The brand and links sit on one clean row at the top of the hero, lined up with the content
@@ -4499,17 +4513,17 @@ a.contact-value:hover,
 /* ----- How each project photo is framed (data-photo is the file name, set by main.js) ----- */
 /* Screenshots are shown whole (contain), never cut off. The space around them gets the
    screenshot's own background, so the image and the frame look like one dark panel. */
-/* The speech-to-text terminal and the chatbot screenshots are both on black: each fills
+/* The speech-to-text terminal and the local LLM screenshots are both on black: each fills
    the whole visual box, centred and shown whole, with black around it in both themes. */
 .project-photo[data-photo="speech-api"],
-.project-photo[data-photo="chatbot"] {
+.project-photo[data-photo="local-llm"] {
   object-fit: contain;
   object-position: center;
   background: #000000;
 }
 
 /* The tall API response: the card shows its top; the window shows all of it (below). */
-.project-photo[data-photo="agrohub-leaf"] {
+.project-photo[data-photo="plant-health-response"] {
   object-position: top;
   background: #0c0c0c;
 }
@@ -4534,8 +4548,8 @@ a.contact-value:hover,
 /* ----- Photos in the project window ----- */
 /* main.js sets data-project on the window's visual to the project's slug. */
 
-/* Agrohub: the whole screenshot at full width, in its own scrollable area. */
-.project-window-visual[data-project="plant-health-agrohub"] {
+/* Plant-health vision: the whole screenshot at full width, in its own scrollable area. */
+.project-window-visual[data-project="plant-health-vision"] {
   height: auto;
   /* "auto", not 0: in the one-column window on phones the column must never be squeezed
      shorter than its content, or the text below would overlap it. */
@@ -4543,7 +4557,7 @@ a.contact-value:hover,
 }
 
 /* As tall as the screenshot, up to a cap; past the cap it scrolls. */
-.project-window-visual[data-project="plant-health-agrohub"] .project-visual {
+.project-window-visual[data-project="plant-health-vision"] .project-visual {
   height: auto;
   max-height: clamp(16rem, 55vh, 32rem);
   min-height: 0;
@@ -4551,7 +4565,7 @@ a.contact-value:hover,
   overscroll-behavior: contain;
 }
 
-.project-window-visual[data-project="plant-health-agrohub"] .project-photo {
+.project-window-visual[data-project="plant-health-vision"] .project-photo {
   position: static;
   height: auto;
   border-radius: 0;
@@ -4559,14 +4573,14 @@ a.contact-value:hover,
 }
 
 /* Inside the scroll area the focus ring is drawn inward, where nothing can clip it. */
-.project-window-visual[data-project="plant-health-agrohub"] .project-visual:focus-visible {
+.project-window-visual[data-project="plant-health-vision"] .project-visual:focus-visible {
   outline-offset: -3px;
 }
 
-/* ----- Agrohub screenshot windows: "request.py" (the code) above "response.json" ----- */
+/* ----- Plant-health screenshot windows: "request.py" (the code) above "response.json" ----- */
 /* Each screenshot sits in a dark frame with rounded corners and a file-name tab on top. The
    frame stays dark in both themes, like a code editor. */
-.agrohub-code {
+.plant-health-code {
   margin: 0 0 0.9rem;
 }
 
@@ -4590,14 +4604,14 @@ a.contact-value:hover,
 /* The code screenshot: the full width of the column, scaled down to fit (never wider, so it
    never scrolls sideways), with its height following its own shape. The frame above rounds
    its corners. */
-.agrohub-code-image {
+.plant-health-code-image {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
 }
 
-.agrohub-code figcaption {
+.plant-health-code figcaption {
   margin-top: 0.45rem;
   color: var(--color-text-muted);
   font-size: 0.74rem;
@@ -4637,7 +4651,7 @@ a.contact-value:hover,
    sit above the text. The text then keeps its full height and the whole window content
    scrolls as one, instead of the text being squeezed into a small scroll box of its own. */
 @media (max-width: 860px), (max-height: 599px), (prefers-reduced-motion: reduce) {
-  .project-window-visual[data-project="plant-health-agrohub"] + .project-window-details,
+  .project-window-visual[data-project="plant-health-vision"] + .project-window-details,
   .project-window-visual[data-project="logic-gates"] + .project-window-details {
     overflow: visible;
   }
