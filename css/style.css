@@ -1651,38 +1651,37 @@ b {
   height: 45%;
 }
 
-/* Text on the left, photo on the right, in one two-column grid inside a centred container
-   with 36px side margins, so nothing touches the edge of the screen. The container's maximum
-   is exactly a 690px text column + the 64px gap + the 740px photo + 60px to the right margin
-   + the two 36px margins (1626px), so on wide screens it stops growing and the space between
-   the columns never becomes a large gap. */
+/* Text on the left, photo on the right, in one two-column grid. The text column starts where
+   it always has: 36px from the left edge or, on screens wider than 1626px, where a centred
+   1554px-wide block would start. The grid then runs all the way to the hero's right edge
+   (--hero-right-edge, the same line as the "BAKU · AZ" label), so the photo sits at the right
+   and any extra width goes into the space between the text and the photo. */
 .hero-main {
-  /* The container's width including its side margins, and the side margin itself. */
+  /* The text column's left edge: the side margin, or the left edge of a centred block that is
+     --hero-container-max wide including those margins. */
   --hero-side-margin: 36px;
   --hero-container-max: calc(690px + 64px + 740px + 60px + 2 * 36px);
   /* The photo card's width: 740px at most (reached at about 1900px); 39% of the window width
      on smaller laptops; and never more than 82% of the screen height tall (the card is 14:15,
      so width = height * 14 / 15). It scales with the screen and always fits a short laptop. */
   --hero-photo-width: min(740px, 39vw, calc(82svh * 14 / 15));
-  /* Space between the photo and the right margin: 60px, a little less on smaller laptops. */
-  --hero-photo-right: clamp(24px, 4vw, 60px);
   /* Where the bottom of the floating nav pill sits on screen (1rem from the top, about 3.3rem
      tall), plus 1.2rem of air below it. */
-  --floating-nav-clearance: 5.5rem;
-  width: min(
-    calc(var(--hero-container-max) - 2 * var(--hero-side-margin)),
-    calc(100% - 2 * var(--hero-side-margin))
+  --floating-nav-clearance: 6.5rem;
+  margin-left: max(
+    var(--hero-side-margin),
+    calc((100% - var(--hero-container-max)) / 2 + var(--hero-side-margin))
   );
+  margin-right: var(--hero-right-edge);
   /* The screen's height minus the bar and the labels' space, so the content is centred in one
      screen. (svh rather than %, because the hero's own height follows its content.) */
   min-height: calc(100svh - var(--hero-bar-height) - var(--hero-foot-space));
   display: grid;
-  /* The text column is up to about 690px; the photo column is exactly the photo plus its
-     right-hand space. minmax(0, ...) lets the text column give way first on narrow screens. */
-  grid-template-columns: minmax(0, 690px) calc(var(--hero-photo-width) + var(--hero-photo-right));
-  /* Any width left over goes between the two columns, so the text stays at the left margin and
-     the photo at its place on the right. The container's maximum leaves none over, so the
-     space between text and photo is the 64px column gap. */
+  /* The text column is up to about 690px; the photo column is exactly the photo.
+     minmax(0, ...) lets the text column give way first on narrow screens. */
+  grid-template-columns: minmax(0, 690px) var(--hero-photo-width);
+  /* Any width left over goes between the two columns, so the text keeps its left edge and the
+     photo's right edge stays on the hero's right edge. 64px is the smallest gap. */
   justify-content: space-between;
   /* The row is as tall as its content and sits in the middle of the min-height; the text and
      the photo are centred with each other in it. */
@@ -1690,7 +1689,6 @@ b {
   align-items: center;
   column-gap: 64px;
   row-gap: 1.2rem;
-  margin-inline: auto;
   /* Top padding: main.js shows the floating nav once the page has scrolled 8% of the screen
      height into the hero. At that point the content must still start below the pill, so the
      padding is at least that scroll (8svh) plus the pill's clearance, minus the top bar that
@@ -1818,16 +1816,17 @@ b {
 
 /* My photo at the Bir ecosystem office, on the right: a still card with rounded corners and a
    soft, large shadow, 740x793px on a 1920px screen (14:15) and smaller on smaller laptops (see
-   --hero-photo-width). It sits at the right of the container, --hero-photo-right in from the
-   right margin, and is centred vertically with the text (align-items on .hero-main). */
+   --hero-photo-width). Its right edge is the hero's right edge (--hero-right-edge, lined up
+   with the "BAKU · AZ" label), and it is centred vertically with the text (align-items on
+   .hero-main). */
 .hero-photo-card {
   width: var(--hero-photo-width);
   aspect-ratio: 14 / 15;
   /* The width above already keeps the card within 82% of the screen height; this is a
      safety net for the same limit. */
   max-height: 82svh;
-  justify-self: start;
-  margin: 0 var(--hero-photo-right) 0 0;
+  justify-self: end;
+  margin: 0;
   overflow: hidden;
   border-radius: 28px;
   /* A placeholder colour until the photo loads. */
@@ -1851,13 +1850,24 @@ b {
    screen height, kept between 1.5rem and 2.6rem. */
 :root {
   --hero-footer-bottom: clamp(1.5rem, 2.6svh, 2.6rem);
+  /* The hero's right edge: the photo's right edge and the "BAKU · AZ" label both sit on it.
+     It is the shared side margin, but at least 1.75rem, so the page-rail dots (which end about
+     1rem from the screen edge) always keep a gap from the photo. Where the dots are hidden it
+     is just the side margin (media query below). */
+  --hero-right-edge: max(var(--site-gutter), 1.75rem);
+}
+
+@media (max-width: 860px), (max-height: 540px) {
+  :root {
+    --hero-right-edge: var(--site-gutter);
+  }
 }
 
 /* The small corner labels along the bottom edge of the hero. */
 .hero-footer {
   position: absolute;
   /* The same edges as the top bar and the content: the shared side margin. */
-  right: var(--site-gutter);
+  right: var(--hero-right-edge);
   bottom: var(--hero-footer-bottom);
   left: var(--site-gutter);
   display: flex;
@@ -2099,11 +2109,10 @@ b {
        its width), and no extra space to its right. */
     --hero-side-margin: var(--site-gutter);
     --hero-photo-width: min(calc(62svh * 14 / 15), 30vw);
-    --hero-photo-right: 0px;
     /* One screen minus the top bar above and the corner labels below. */
     min-height: calc(100svh - 5.4rem);
     /* The same two columns as on desktop (this undoes the phone rules above). */
-    grid-template-columns: minmax(0, 1fr) calc(var(--hero-photo-width) + var(--hero-photo-right));
+    grid-template-columns: minmax(0, 1fr) var(--hero-photo-width);
     justify-items: stretch;
     column-gap: clamp(32px, 4vw, 60px);
     /* Top: the slim pill here (its bottom edge about 2.75rem from the top) appears after an
