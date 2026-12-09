@@ -448,7 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Pin the project list only on screens that are both wide and tall enough, when motion is
     // allowed. Below 600px of height (phones and small tablets on their side) a pinned card
     // would be cut off, so the cards stack instead. The same limits are in style.css.
-    const sidewaysTrackQuery = window.matchMedia("(min-width: 861px) and (min-height: 600px)");
+    const sidewaysTrackQuery = window.matchMedia("(min-width: 900px) and (min-height: 600px)");
     // Switch the track on or off and measure it. The section is made as tall as one screen
     // plus the sliding distance, so scrolling down that extra height slides the cards sideways
     // while the sticky .projects-pin stays on screen.
@@ -549,31 +549,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Add a real project photo only when its file exists; the custom visual remains otherwise.
     // One entry per card, in the same order as the cards (01 Vision … 06 EV3 robot): the file
-    // in images/projects/ and its alt text. style.css frames each photo by its file name
-    // (data-photo), for example showing whole screenshots on a dark background.
+    // in images/projects/, the file name shown in the card window's top bar (windowTitle) and
+    // the alt text. style.css shows each card photo whole in a tall dark window.
     const projectPhotos = [
       {
         file: "plant-health-response.jpg",
+        windowTitle: "plant_health.json",
         alt: "Shortened screenshot of the plant-health API's JSON response for a wheat disease, Septoria nodorum blotch (Parastagonospora nodorum): its common names and a description, ending with the status COMPLETED.",
       },
       {
         file: "speech-api.jpg",
+        windowTitle: "speech_api.sh",
         alt: "Terminal screenshot of my speech-to-text API: two curl requests send a WAV and an MP4 call recording to the azerbaijani-whisper model and get JSON back with success true, the file type, the confidential transcript removed, and processing times of 19.07 and 11.73 seconds. The file names are hidden.",
       },
       {
         file: "local-llm.png",
+        windowTitle: "local_llm_bot.py",
         alt: "Screenshots of my local LLM connected to Telegram: its /help reply lists the commands in Azerbaijani (status, ping, myip, hostname, uptime, disk, defender, firewall, nmap and open cmd); the messages open cmd and open cmd and ping google.com open a terminal; and /status replies that the bot is running the model qwen2.5-3b-instruct through LM Studio on localhost.",
       },
       {
         file: "logic-gates.jpg",
+        windowTitle: "logic_gates.jpg",
         alt: "Our team's breadboard circuit: yellow jumper wires, transistors, resistors and push buttons, a lit green LED showing the gate's output, and a power module with a red power light.",
       },
       {
         file: "hour-of-ai.jpg",
+        windowTitle: "hour_of_ai.jpg",
         alt: "Our team of four standing at the back of a classroom while the children in front hold up their Hour of AI certificates of completion from CS Education Week 2026.",
       },
       {
         file: "ev3-robot.jpg",
+        windowTitle: "ev3_robot.jpg",
         alt: "Our LEGO Mindstorms EV3 robot on a table, seen from the side, with its colour sensor mounted at the front and shining red light onto the surface beside a yellow tape line.",
       },
     ];
@@ -582,7 +588,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const photoChecks = cards.map((card, index) => {
       // Project cards are always visible (they slide in the track rather than fading in).
       card.classList.add("is-revealed");
-      const { file, alt } = projectPhotos[index];
+      const { file, windowTitle, alt } = projectPhotos[index];
       const photoPath = `images/projects/${file}`;
       // A HEAD request only asks whether the file exists, without downloading it, so a missing
       // photo never shows a broken image icon.
@@ -596,6 +602,8 @@ document.addEventListener("DOMContentLoaded", () => {
         image.alt = alt;
         const visual = card.querySelector(".project-visual");
         visual.append(image);
+        // The file name for the dark window's top bar (style.css shows it with ::before).
+        visual.dataset.windowTitle = windowTitle;
         // The photo covers the drawn demo, so style.css hides the demo underneath (.has-photo).
         // That also keeps its controls (such as the logic-gate switches) out of the Tab order.
         visual.classList.add("has-photo");

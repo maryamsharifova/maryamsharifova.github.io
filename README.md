@@ -78,11 +78,13 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 
 `main.js` checks `images/projects/` for these file names. If a file exists, its photo appears on that project's card and in its window automatically. If it does not, the card keeps its drawn visual. The file names and alt texts are listed in `main.js` in the same order as the cards, and `style.css` frames each one.
 
-| Project | File name | How it is shown |
+On every card the photo is shown whole, at full width and centred, in the same tall dark window (in both themes): a faint dot grid and a soft teal glow behind it, and a thin top bar with a file name (set in `main.js`). Below 900px the window sits under the text at full width and is shorter. The table says how each photo is shown in the project window.
+
+| Project | File name | In the project window |
 | --- | --- | --- |
-| 1. Plant-health computer vision research | `plant-health-response.jpg` | The card shows the top of the screenshot at full width; the window shows all of it, uncropped, under the code screenshot |
+| 1. Plant-health computer vision research | `plant-health-response.jpg` | All of it, uncropped, under the code screenshot |
 | 2. Speech-to-text API for Azerbaijani | `speech-api.jpg` | The whole screenshot on a black background |
-| 3. Running an LLM locally | `local-llm.png` | The whole screenshot on a dark navy background |
+| 3. Running an LLM locally | `local-llm.png` | The whole screenshot on a black background |
 | 4. Logic gates | `logic-gates.jpg` | Photo filling the frame, aimed at the circuit and its LED |
 | 5. Hour of AI | `hour-of-ai.jpg` | Photo filling the frame, aimed at our team and the children |
 | 6. Line-following robot with LEGO EV3 | `ev3-robot.jpg` | Photo filling the frame, aimed at the robot and its colour sensor |

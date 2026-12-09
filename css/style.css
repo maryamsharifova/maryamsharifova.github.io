@@ -492,7 +492,7 @@ b {
 /* Without the sideways track (phones, short screens under 600px, reduced motion) Projects is
    an ordinary section, so its panel takes the same shared gap as the others. The same limits
    are used by the Projects track rules below and by main.js. */
-@media (max-width: 860px), (max-height: 599px), (prefers-reduced-motion: reduce) {
+@media (max-width: 899px), (max-height: 599px), (prefers-reduced-motion: reduce) {
   .home-intro-page .projects-pin {
     padding-block: var(--home-section-space);
   }
@@ -1964,7 +1964,7 @@ b {
   --hero-right-edge: max(var(--site-gutter), 1.75rem);
 }
 
-@media (max-width: 860px), (max-height: 540px) {
+@media (max-width: 899px), (max-height: 540px) {
   :root {
     --hero-right-edge: var(--site-gutter);
   }
@@ -2534,7 +2534,7 @@ b {
   top: 50%;
   /* Close to the screen edge, inside the narrow side margin, so the dots never touch the
      content; also clear of a camera notch on the right side. */
-  right: max(0.55rem, env(safe-area-inset-right, 0px));
+  right: max(0.35rem, env(safe-area-inset-right, 0px));
   display: grid;
   gap: 0.8rem;
   opacity: 0;
@@ -2723,8 +2723,9 @@ b {
   z-index: 1;
 }
 
-/* Hidden on narrow screens, and on short ones, where the dots would sit on top of the content. */
-@media (max-width: 860px), (max-height: 540px) {
+/* Hidden on narrow screens, and on short ones, where the dots would sit on top of the content.
+   900px is where the project cards stop sliding sideways and stack full width. */
+@media (max-width: 899px), (max-height: 540px) {
   .page-rail {
     display: none;
   }
@@ -4458,6 +4459,16 @@ a.contact-value:hover,
   /* Cut off the cards outside the screen; clip, unlike hidden, makes no scroll box. */
   min-height: 0;
   overflow: clip;
+  /* Also cut the cards off a little before the right edge (1.25rem, or the side margin if
+     that is smaller, so the heading row is never touched). The page-rail dots sit in that
+     empty strip, so the next card sliding in never runs under them. */
+  clip-path: inset(0 min(1.25rem, var(--site-gutter)) 0 0);
+}
+
+/* On the track the last card stops on the hero's right edge (--hero-right-edge, at least
+   1.75rem), clear of that strip, so its focus ring is never cut off. */
+.projects-page.has-horizontal-scroll .project-list {
+  padding-inline-end: var(--hero-right-edge);
 }
 
 /* The heading and the counter use the shared site layout, so they line up with the hero and
@@ -4536,7 +4547,9 @@ a.contact-value:hover,
   height: min(600px, calc(100svh - 15rem));
   min-height: 0;
   flex: 0 0 min(980px, 80vw);
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  /* Text on the left, the image column on the right at about 48% of the card (1 : 1.15), so
+     the code in the screenshots stays readable. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: clamp(1rem, 2.5vw, 2.5rem);
   padding: clamp(1rem, 2.2vw, 2rem);
   cursor: pointer;
@@ -4618,7 +4631,8 @@ a.contact-value:hover,
   display: none;
 }
 
-/* ----- How each project photo is framed (data-photo is the file name, set by main.js) ----- */
+/* ----- How each project photo is framed in the project window (data-photo is the file name,
+   set by main.js); the cards show every photo in the dark window below instead. ----- */
 /* Screenshots are shown whole (contain), never cut off. The space around them gets the
    screenshot's own background, so the image and the frame look like one dark panel. */
 /* The speech-to-text terminal and the local LLM screenshots are both on black: each fills
@@ -4630,23 +4644,54 @@ a.contact-value:hover,
   background: #000000;
 }
 
-/* The API response is wide (about 2.8:1), so on its card the frame takes the screenshot's own
-   shape instead of the card's height: the full column width, height auto, centred next to
-   the text by the card's grid (align-items: center), with the usual border and rounded
-   corners. This applies only once main.js has added the photo; until then (or without it)
-   the drawn leaf scan keeps its normal size. The selector outweighs the phone rule
-   (.project-visual { height: 16rem }), so phones get the same fit. Other cards are unchanged. */
-.project-visual:has(> .project-photo[data-photo="plant-health-response"]) {
-  height: auto;
-  min-height: 0;
-  align-self: center;
-  background: #0c0c0c;
+/* ----- Photos on the project cards: a tall dark window -----
+   Once main.js has added a photo (.has-photo), every card's visual becomes the same tall dark
+   window, in both themes: the card's full height on the sideways track, 16rem when stacked.
+   The photo is shown whole at the window's full width, centred vertically (contain), never
+   cropped or stretched. Scoped to .project-card: the project window copies this visual and
+   frames it itself (see "Photos in the project window").
+   Behind the photo, so the empty dark space looks deliberate: a faint dot grid (1px white
+   dots every 20px at 6%) and one soft teal glow near the top, both barely visible. */
+.project-card .project-visual.has-photo {
+  --window-bar-height: 1.9rem;
+  /* Some drawn demos (.visual-circuit, ...) pad their box; the window has no padding. */
+  padding: 0;
+  border-color: rgb(255 255 255 / 10%);
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 0%, rgb(8 137 176 / 16%), transparent 70%),
+    radial-gradient(circle, rgb(255 255 255 / 6%) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    #050506;
 }
 
-.project-photo[data-photo="plant-health-response"] {
-  position: static;
-  height: auto;
-  object-fit: fill;
+/* A thin terminal-style bar along the top with the project's file name (data-window-title,
+   set by main.js) in small grey mono text. */
+.project-card .project-visual.has-photo::before {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: var(--window-bar-height);
+  display: flex;
+  align-items: center;
+  padding-inline: 0.85rem;
+  border-bottom: 1px solid rgb(255 255 255 / 7%);
+  background: rgb(255 255 255 / 3%);
+  color: #8b929c;
+  /* Decoration only: the empty alt text after "/" keeps screen readers quiet. */
+  content: attr(data-window-title) / "";
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+}
+
+/* The photo fills the area under the bar, shown whole and centred (no background of its
+   own, so the grid shows around it). */
+.project-card .project-visual.has-photo .project-photo {
+  inset: var(--window-bar-height) 0 0;
+  height: calc(100% - var(--window-bar-height));
+  border-radius: 0;
+  background: none;
+  object-fit: contain;
+  object-position: center;
 }
 
 /* Photos fill the frame (cover), aimed at the part that matters. */
@@ -4731,7 +4776,7 @@ a.contact-value:hover,
 /* In the one-column window (phones, short screens, reduced motion) these two taller visuals
    sit above the text. The text then keeps its full height and the whole window content
    scrolls as one, instead of the text being squeezed into a small scroll box of its own. */
-@media (max-width: 860px), (max-height: 599px), (prefers-reduced-motion: reduce) {
+@media (max-width: 899px), (max-height: 599px), (prefers-reduced-motion: reduce) {
   .project-window-visual[data-project="plant-health-vision"] + .project-window-details,
   .project-window-visual[data-project="logic-gates"] + .project-window-details {
     overflow: visible;
@@ -5019,8 +5064,9 @@ a.contact-value:hover,
 /* ===== Projects on phones, short screens and with reduced motion ===== */
 /* Stacked cards instead of the pinned sideways track: on narrow screens, on screens under
    600px tall (a pinned card would be cut off at the bottom; main.js uses the same limits),
-   and for reduced motion. */
-@media (max-width: 860px), (max-height: 599px), (prefers-reduced-motion: reduce) {
+   and for reduced motion. Stacked below 900px wide, so the image sits under the text at full
+   width rather than beside it in a column too narrow to read. */
+@media (max-width: 899px), (max-height: 599px), (prefers-reduced-motion: reduce) {
   .projects-pin,
   .projects-page.has-horizontal-scroll .projects-pin {
     position: relative;
@@ -5082,6 +5128,16 @@ a.contact-value:hover,
     min-height: 16rem;
   }
 
+  /* Stacked: a card's dark photo window takes the full width under the text, shorter than on
+     the sideways track: 7:6 (tall enough for every photo at full width on a phone), at most
+     24rem on wider screens, where the widest screenshots still span it. */
+  .project-card .project-visual.has-photo {
+    height: auto;
+    min-height: 0;
+    max-height: 24rem;
+    aspect-ratio: 7 / 6;
+  }
+
   .project-window-content {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -5094,7 +5150,7 @@ a.contact-value:hover,
 }
 
 /* Sideways track on a medium-height screen (600-800px): a tighter frame so the card stays tall. */
-@media (max-height: 800px) and (min-height: 600px) and (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+@media (max-height: 800px) and (min-height: 600px) and (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .projects-pin {
     gap: 0.8rem;
     padding-top: 5.2rem;
