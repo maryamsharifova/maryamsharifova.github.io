@@ -4630,16 +4630,22 @@ a.contact-value:hover,
   background: #000000;
 }
 
-/* The API response: the card shows its top part at the card's full width (never cut off at
-   the sides), on the screenshot's own near-black. The window shows all of it (below). */
+/* The API response is wide (about 2.8:1), so on its card the frame takes the screenshot's own
+   shape instead of the card's height: the full column width, height auto, centred next to
+   the text by the card's grid (align-items: center), with the usual border and rounded
+   corners. This applies only once main.js has added the photo; until then (or without it)
+   the drawn leaf scan keeps its normal size. The selector outweighs the phone rule
+   (.project-visual { height: 16rem }), so phones get the same fit. Other cards are unchanged. */
 .project-visual:has(> .project-photo[data-photo="plant-health-response"]) {
+  height: auto;
+  min-height: 0;
+  align-self: center;
   background: #0c0c0c;
 }
 
 .project-photo[data-photo="plant-health-response"] {
-  bottom: auto;
+  position: static;
   height: auto;
-  border-radius: 0;
   object-fit: fill;
 }
 
