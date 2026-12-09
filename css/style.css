@@ -4644,15 +4644,16 @@ a.contact-value:hover,
   background: #000000;
 }
 
-/* ----- Photos on the project cards: a tall dark window -----
-   Once main.js has added a photo (.has-photo), every card's visual becomes the same tall dark
-   window, in both themes: the card's full height on the sideways track, 16rem when stacked.
+/* ----- Screenshots on the project cards: a tall dark window -----
+   Once main.js has added a screenshot (plant health, speech-to-text and local LLM: the
+   entries with a windowTitle, which main.js copies to data-window-title), the card's visual
+   becomes the same tall dark window, in both themes: the card's full height on the sideways track, 16rem when stacked.
    The photo is shown whole at the window's full width, centred vertically (contain), never
    cropped or stretched. Scoped to .project-card: the project window copies this visual and
    frames it itself (see "Photos in the project window").
    Behind the photo, so the empty dark space looks deliberate: a faint dot grid (1px white
    dots every 20px at 6%) and one soft teal glow near the top, both barely visible. */
-.project-card .project-visual.has-photo {
+.project-card .project-visual.has-photo[data-window-title] {
   --window-bar-height: 1.9rem;
   /* Some drawn demos (.visual-circuit, ...) pad their box; the window has no padding. */
   padding: 0;
@@ -4665,7 +4666,7 @@ a.contact-value:hover,
 
 /* A thin terminal-style bar along the top with the project's file name (data-window-title,
    set by main.js) in small grey mono text. */
-.project-card .project-visual.has-photo::before {
+.project-card .project-visual.has-photo[data-window-title]::before {
   position: absolute;
   z-index: 5;
   inset: 0 0 auto;
@@ -4685,7 +4686,7 @@ a.contact-value:hover,
 
 /* The photo fills the area under the bar, shown whole and centred (no background of its
    own, so the grid shows around it). */
-.project-card .project-visual.has-photo .project-photo {
+.project-card .project-visual.has-photo[data-window-title] .project-photo {
   inset: var(--window-bar-height) 0 0;
   height: calc(100% - var(--window-bar-height));
   border-radius: 0;
@@ -5128,10 +5129,10 @@ a.contact-value:hover,
     min-height: 16rem;
   }
 
-  /* Stacked: a card's dark photo window takes the full width under the text, shorter than on
+  /* Stacked: a card's dark screenshot window takes the full width under the text, shorter than on
      the sideways track: 7:6 (tall enough for every photo at full width on a phone), at most
      24rem on wider screens, where the widest screenshots still span it. */
-  .project-card .project-visual.has-photo {
+  .project-card .project-visual.has-photo[data-window-title] {
     height: auto;
     min-height: 0;
     max-height: 24rem;

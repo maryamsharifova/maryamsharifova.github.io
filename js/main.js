@@ -549,8 +549,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Add a real project photo only when its file exists; the custom visual remains otherwise.
     // One entry per card, in the same order as the cards (01 Vision … 06 EV3 robot): the file
-    // in images/projects/, the file name shown in the card window's top bar (windowTitle) and
-    // the alt text. style.css shows each card photo whole in a tall dark window.
+    // in images/projects/, for the three screenshots the file name shown in the top bar of
+    // their tall dark card window (windowTitle), and the alt text. style.css shows the
+    // screenshots whole in that dark window; the three photos fill their frame (cover).
     const projectPhotos = [
       {
         file: "plant-health-response.jpg",
@@ -569,17 +570,14 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       {
         file: "logic-gates.jpg",
-        windowTitle: "logic_gates.jpg",
         alt: "Our team's breadboard circuit: yellow jumper wires, transistors, resistors and push buttons, a lit green LED showing the gate's output, and a power module with a red power light.",
       },
       {
         file: "hour-of-ai.jpg",
-        windowTitle: "hour_of_ai.jpg",
         alt: "Our team of four standing at the back of a classroom while the children in front hold up their Hour of AI certificates of completion from CS Education Week 2026.",
       },
       {
         file: "ev3-robot.jpg",
-        windowTitle: "ev3_robot.jpg",
         alt: "Our LEGO Mindstorms EV3 robot on a table, seen from the side, with its colour sensor mounted at the front and shining red light onto the surface beside a yellow tape line.",
       },
     ];
@@ -602,8 +600,9 @@ document.addEventListener("DOMContentLoaded", () => {
         image.alt = alt;
         const visual = card.querySelector(".project-visual");
         visual.append(image);
-        // The file name for the dark window's top bar (style.css shows it with ::before).
-        visual.dataset.windowTitle = windowTitle;
+        // Screenshots only: the file name for the dark window's top bar (style.css shows it with
+        // ::before and draws the dark window only where this is set).
+        if (windowTitle) visual.dataset.windowTitle = windowTitle;
         // The photo covers the drawn demo, so style.css hides the demo underneath (.has-photo).
         // That also keeps its controls (such as the logic-gate switches) out of the Tab order.
         visual.classList.add("has-photo");

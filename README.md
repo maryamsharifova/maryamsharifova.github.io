@@ -78,7 +78,7 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 
 `main.js` checks `images/projects/` for these file names. If a file exists, its photo appears on that project's card and in its window automatically. If it does not, the card keeps its drawn visual. The file names and alt texts are listed in `main.js` in the same order as the cards, and `style.css` frames each one.
 
-On every card the photo is shown whole, at full width and centred, in the same tall dark window (in both themes): a faint dot grid and a soft teal glow behind it, and a thin top bar with a file name (set in `main.js`). Below 900px the window sits under the text at full width and is shorter. The table says how each photo is shown in the project window.
+On the cards, the three screenshots (plant health, speech-to-text, local LLM) are shown whole, at full width and centred, in the same tall dark window in both themes: a faint dot grid and a soft teal glow behind them, and a thin top bar with a file name (`windowTitle` in `main.js`). Below 900px that window sits under the text at full width and is shorter. The three photos (logic gates, Hour of AI, EV3 robot) fill their frame with rounded corners, aimed at the part that matters. The table says how each one is shown in the project window.
 
 | Project | File name | In the project window |
 | --- | --- | --- |
