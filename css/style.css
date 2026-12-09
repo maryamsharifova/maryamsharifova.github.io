@@ -315,7 +315,6 @@ b {
 .floating-nav > a,
 .page-rail a::after,
 .hero-button,
-.contact-link,
 .skill-list li,
 .toolkit li,
 .skill-meters li,
@@ -3990,7 +3989,6 @@ b {
 }
 
 .quest-status,
-.quest-kind,
 .quest-meta {
   margin: 0;
   font-family: var(--font-label);
@@ -4004,12 +4002,6 @@ b {
 
 .quest-status-done {
   color: var(--color-text-muted);
-}
-
-.quest-kind {
-  margin-top: 0.28rem;
-  color: var(--color-blue);
-  font-size: 0.62rem;
 }
 
 .quest h3 {
@@ -4215,47 +4207,6 @@ a.contact-value:hover,
   background-position: 100% center;
 }
 
-.contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.6rem;
-}
-
-.contact-link {
-  min-height: 2.8rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.7rem 1.1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.55rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.contact-link-primary {
-  border-color: transparent;
-  background: var(--hero-primary-button);
-  color: var(--hero-primary-text);
-}
-
-.contact-link:hover {
-  border-color: var(--color-teal);
-}
-
-.contact-link > span {
-  display: inline-block;
-  transition: transform 160ms ease;
-}
-
-.contact-link:hover > span {
-  transform: translate(2px, -2px);
-}
-
 /* ===== Closing laptop at the end of Contact ===== */
 /* The same laptop as the Home intro: it uses the intro's classes (.laptop, .lid, .screen-face,
    .screen-display, .screen-notch, .back-face, .lid-logo, .deck, .keyboard, .key, .trackpad,
@@ -4433,8 +4384,7 @@ a.contact-value:hover,
   .contact-card-note > span,
   .toolkit li,
   .quest,
-  .talk-link.gradient-text,
-  .contact-link > span {
+  .talk-link.gradient-text {
     transition: none;
   }
 }
