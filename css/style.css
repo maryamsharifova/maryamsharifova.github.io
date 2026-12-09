@@ -136,6 +136,22 @@
   --hero-photo-shadow: 0 2rem 4.5rem rgb(13 16 32 / 18%), 0 0.5rem 1.2rem rgb(13 16 32 / 8%);
   --hero-primary-button: #0d1020;
   --hero-primary-text: #ffffff;
+  /* Frosted glass pills (the hero buttons and the project cards' "Open window"). The dark
+     pill is the main action; the light pill is the quieter one. The -solid colours are the
+     same look without the blur, for browsers that cannot blur (see "Frosted glass pills"). */
+  --glass-primary-background: rgb(13 16 32 / 88%);
+  --glass-primary-solid: #0d1020;
+  --glass-primary-text: #ffffff;
+  --glass-primary-border: rgb(13 16 32 / 90%);
+  --glass-background: rgb(255 255 255 / 55%);
+  --glass-background-hover: rgb(255 255 255 / 75%);
+  --glass-solid: #fbfcfd;
+  --glass-solid-hover: #ffffff;
+  --glass-text: #17191c;
+  --glass-border: rgb(255 255 255 / 90%);
+  /* A soft teal-tinted shadow, a little deeper on hover and focus. */
+  --glass-shadow: 0 8px 24px rgb(8 137 176 / 12%);
+  --glass-shadow-hover: 0 12px 28px rgb(8 137 176 / 18%);
   /* main.js reads this to colour the hero's network dots on its canvas. */
   --particle-color: rgb(13 16 32 / 30%);
   /* Laptop metal, used as is by the closing laptop (the Home intro laptop overrides it with a
@@ -208,6 +224,18 @@
   --hero-photo-shadow: 0 2rem 4.5rem rgb(0 0 0 / 60%), 0 0.5rem 1.2rem rgb(0 0 0 / 35%);
   --hero-primary-button: #f4f4f5;
   --hero-primary-text: #101113;
+  /* Dark mode: the main pill turns to light glass so it stays the brightest button; the
+     quiet pills become a faint white tint with light text. */
+  --glass-primary-background: rgb(255 255 255 / 90%);
+  --glass-primary-solid: #ebebec;
+  --glass-primary-text: #101113;
+  --glass-primary-border: rgb(255 255 255 / 90%);
+  --glass-background: rgb(255 255 255 / 8%);
+  --glass-background-hover: rgb(255 255 255 / 13%);
+  --glass-solid: #1e1e20;
+  --glass-solid-hover: #262628;
+  --glass-text: #f4f4f5;
+  --glass-border: rgb(255 255 255 / 18%);
   --particle-color: rgb(190 214 224 / 45%);
 }
 
@@ -1789,41 +1817,108 @@ b {
   transform: translate3d(var(--magnetic-x, 0px), calc(var(--magnetic-y, 0px) - 2px), 0);
 }
 
-/* The hero's two buttons are sized from .hero-actions, so they grow with the screen. */
+/* ----- Frosted glass pills -----
+   The hero's "See projects" and "Resume" and each project card's "Open window" are rounded
+   glass pills: a see-through fill blurred over what is behind it (backdrop-filter), a thin
+   bright border and a soft teal shadow. Hover and keyboard focus lift the pill 2px and
+   deepen the shadow; the magnetic offsets (main.js, --magnetic-x/-y) are kept in the
+   transform, so the pills still lean toward the pointer. Keyboard focus also keeps the
+   site's blue focus ring (see "Keyboard focus"). */
+.glass-pill {
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-background);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-text);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.glass-pill:hover,
+.glass-pill:focus-visible {
+  background: var(--glass-background-hover);
+  box-shadow: var(--glass-shadow-hover);
+  transform: translate3d(var(--magnetic-x, 0px), calc(var(--magnetic-y, 0px) - 2px), 0);
+}
+
+/* The dark pill, for the main action ("See projects"). */
+.glass-pill-primary,
+.glass-pill-primary:hover,
+.glass-pill-primary:focus-visible {
+  border-color: var(--glass-primary-border);
+  background: var(--glass-primary-background);
+  color: var(--glass-primary-text);
+}
+
+/* The arrow inside a pill moves with the same timing as the lift. */
+.glass-pill > span {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+/* Browsers that cannot blur get solid colours with the same look. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-pill {
+    background: var(--glass-solid);
+  }
+
+  .glass-pill:hover,
+  .glass-pill:focus-visible {
+    background: var(--glass-solid-hover);
+  }
+
+  .glass-pill-primary,
+  .glass-pill-primary:hover,
+  .glass-pill-primary:focus-visible {
+    background: var(--glass-primary-solid);
+  }
+}
+
+/* Reduced motion: the colour and shadow still change, but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .glass-pill,
+  .glass-pill:hover,
+  .glass-pill:focus-visible {
+    transform: none;
+  }
+}
+
+/* The hero's two pills are sized from .hero-actions (em), so they grow with the screen:
+   about 12px 22px of padding at a typical size. */
 .hero-button {
-  min-height: 3.25em;
-  padding: 0.75em 1.35em;
+  min-height: 0;
+  padding: 0.8em 1.5em;
   font-size: 0.92em;
 }
 
-.hero-button-primary {
-  background: var(--hero-primary-button);
-  color: var(--hero-primary-text);
+/* "See projects →": the arrow slides 4px to the right (not with reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-button.glass-pill-primary:hover > span,
+  .hero-button.glass-pill-primary:focus-visible > span {
+    transform: translateX(4px);
+  }
 }
 
-.hero-button-primary:hover {
-  background: var(--color-blue);
-  color: #ffffff;
+/* Two very soft, blurred teal glows just behind the hero pills, so the glass has some colour
+   to blur and does not look flat. isolation keeps them inside .hero-actions, under the pills. */
+.hero-actions {
+  position: relative;
+  isolation: isolate;
+  /* Only as wide as the pills, so the glows stay behind them and not across the column. */
+  width: fit-content;
 }
 
-.hero-button-secondary {
-  border-color: var(--hero-line);
-  background: rgb(255 255 255 / 4%);
-  color: var(--hero-foreground);
-}
-
-.hero-button-secondary:hover {
-  border-color: rgb(111 208 234 / 58%);
-}
-
-/* The arrow inside a hero button nudges up and right on hover. */
-.hero-button > span {
-  display: inline-block;
-  transition: transform 180ms ease;
-}
-
-.hero-button:hover > span {
-  transform: translate(3px, -3px);
+.hero-actions::before {
+  position: absolute;
+  z-index: -1;
+  inset: -1.5em -2.5em;
+  background:
+    radial-gradient(ellipse at 22% 55%, rgb(8 137 176 / 16%), transparent 60%),
+    radial-gradient(ellipse at 70% 45%, rgb(28 159 208 / 12%), transparent 60%);
+  content: "";
+  filter: blur(14px);
+  pointer-events: none;
 }
 
 /* My photo at the Bir ecosystem office, on the right: a still card with rounded corners and a
@@ -2042,7 +2137,6 @@ b {
 
   .hero-button {
     min-height: 2.6rem;
-    padding: 0.55rem 0.9rem;
     font-size: 0.82rem;
   }
 
@@ -2169,7 +2263,6 @@ b {
 
   .hero-button {
     min-height: 2.3rem;
-    padding: 0.4rem 0.9rem;
     font-size: 0.78rem;
   }
 
@@ -3071,54 +3164,27 @@ b {
   font-size: 0.68rem;
 }
 
-/* "Open window" on each project card, drawn as a small Mac window: a white button (the
-   cards' dark surface in dark mode) with the three title-bar dots of the project windows on
-   the left. It is also a [data-magnetic] button (main.js), so the transforms below keep the
-   --magnetic-x/-y offsets that make it lean toward the pointer. */
+/* "Open window" on each project card: the light glass pill (see "Frosted glass pills"). It is
+   also a [data-magnetic] button (main.js), whose shared rule sets its flex layout. */
 .project-open-button {
   min-height: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 10px 16px 10px 12px;
-  border: 0.5px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-surface);
-  box-shadow: 0 4px 12px rgb(13 16 32 / 6%);
-  color: var(--color-text);
+  gap: 0.45rem;
+  padding: 10px 18px;
   cursor: pointer;
   font: inherit;
   /* Inter, like every button on the site. */
   font-family: var(--font-ui);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Hover and keyboard focus: the button lifts 2px and its shadow grows. Keyboard focus also
-   keeps the site's blue focus ring (:focus-visible, "Keyboard focus" above). */
-.project-open-button:hover,
-.project-open-button:focus-visible {
-  box-shadow: 0 10px 24px rgb(13 16 32 / 12%);
-  transform: translate3d(var(--magnetic-x, 0px), calc(var(--magnetic-y, 0px) - 2px), 0);
+/* The ↗ arrow moves 2px up and to the right (not with reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .project-open-button:hover > span,
+  .project-open-button:focus-visible > span {
+    transform: translate(2px, -2px);
+  }
 }
-
-/* The red, yellow and green dots of the project windows' title bar (decoration only, so
-   they are aria-hidden in the HTML and the button's name stays "Open window"). */
-.project-open-dots {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.project-open-dots span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.project-open-dots span:nth-child(1) { background: #ff5f57; }
-.project-open-dots span:nth-child(2) { background: #febc2e; }
-.project-open-dots span:nth-child(3) { background: #28c840; }
 
 /* The animated demo panel on each card (also reused in the project window). */
 .project-visual {
@@ -3595,12 +3661,6 @@ b {
     transform: none;
   }
 
-  /* The "Open window" button keeps its shadow change on hover and focus, but does not move. */
-  .project-open-button,
-  .project-open-button:hover,
-  .project-open-button:focus-visible {
-    transform: none;
-  }
 }
 
 /* ===== Resume player profile and Contact ===== */
@@ -4494,13 +4554,13 @@ a.contact-value:hover,
 /* Long text scrolls inside the card instead of making it taller. */
 .project-copy {
   /* 100% plus the extra room below (border-box), so the text keeps its full height. */
-  max-height: calc(100% + 6px + 2.25rem);
+  max-height: calc(100% + 6px + 2.5rem);
   overflow-y: auto;
   /* A scroll box clips what sticks out of it, so the column gets room inside for the "Open
      window" button's shadow, 2px lift and focus ring; the negative margins cancel that room
      out, so the text and the button stay exactly where they were. */
-  margin: -6px -6px -2.25rem;
-  padding: 6px 6px 2.25rem;
+  margin: -6px -6px -2.5rem;
+  padding: 6px 6px 2.5rem;
   scrollbar-width: thin;
   scrollbar-color: var(--color-teal) transparent;
 }
