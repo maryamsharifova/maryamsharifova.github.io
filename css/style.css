@@ -2298,6 +2298,22 @@ b {
   }
 }
 
+/* Phones under 480px wide: the floating nav's labels are 12px, so they stay easy to read.
+   Only the text size changes; the pill and its spacing follow the phone rules above. */
+@media (max-width: 479px) {
+  .floating-nav > a {
+    font-size: 12px;
+  }
+}
+
+/* On the narrowest phones (under 360px, such as 320px) the 12px labels need 1px less side
+   padding per link, so the six links and the theme button still fit inside the pill. */
+@media (max-width: 359px) {
+  .floating-nav > a {
+    padding-inline: 0.2rem;
+  }
+}
+
 /* ===== Page headings (shared by every section) ===== */
 /* The small uppercase label above a heading. */
 .eyebrow {

@@ -588,26 +588,29 @@ document.addEventListener("DOMContentLoaded", () => {
       card.classList.add("is-revealed");
       const { file, windowTitle, alt } = projectPhotos[index];
       const photoPath = `images/projects/${file}`;
-      // A HEAD request only asks whether the file exists, without downloading it, so a missing
-      // photo never shows a broken image icon.
-      return fetch(photoPath, { method: "HEAD" }).then((response) => {
-        if (!response.ok) return;
+      // Load the photo off the page first and add it only once it has loaded, so a missing
+      // photo never shows a broken image icon. (An image load, unlike a fetch() check, also
+      // works when the site is opened straight from disk, over file://.)
+      return new Promise((resolve) => {
         const image = document.createElement("img");
         image.className = "project-photo";
         // "plant-health-response.jpg" → data-photo="plant-health-response", the hook style.css uses to frame it.
         image.dataset.photo = file.replace(/\.\w+$/, "");
-        image.src = photoPath;
         image.alt = alt;
-        const visual = card.querySelector(".project-visual");
-        visual.append(image);
-        // Screenshots only: the file name for the dark window's top bar (style.css shows it with
-        // ::before and draws the dark window only where this is set).
-        if (windowTitle) visual.dataset.windowTitle = windowTitle;
-        // The photo covers the drawn demo, so style.css hides the demo underneath (.has-photo).
-        // That also keeps its controls (such as the logic-gate switches) out of the Tab order.
-        visual.classList.add("has-photo");
-      }).catch((error) => {
-        console.warn(`Could not check for project photo ${photoPath}.`, error);
+        image.addEventListener("load", () => {
+          const visual = card.querySelector(".project-visual");
+          visual.append(image);
+          // Screenshots only: the file name for the dark window's top bar (style.css shows it with
+          // ::before and draws the dark window only where this is set).
+          if (windowTitle) visual.dataset.windowTitle = windowTitle;
+          // The photo covers the drawn demo, so style.css hides the demo underneath (.has-photo).
+          // That also keeps its controls (such as the logic-gate switches) out of the Tab order.
+          visual.classList.add("has-photo");
+          resolve();
+        }, { once: true });
+        // No photo (or it failed to load): the card keeps its drawn demo.
+        image.addEventListener("error", () => resolve(), { once: true });
+        image.src = photoPath;
       });
     });
 
