@@ -5159,28 +5159,6 @@ html.project-window-open {
   line-height: 1.65;
 }
 
-/* The security tools I use, under the intro: a small line of tags in the same mono label
-   style as the toolkit labels (.toolkit-label), separated by middle dots. */
-.lab-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.6rem;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  color: var(--color-text-muted);
-  font-family: var(--font-label);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  list-style: none;
-  text-transform: uppercase;
-}
-
-/* The dot is decoration only: the empty alt text after "/" keeps screen readers quiet. */
-.lab-tools li + li::before {
-  margin-right: 0.6rem;
-  content: "·" / "";
-}
-
 .lab-game {
   /* Light mode: deeper red and green text on soft tints. */
   --lab-red: #b42318;

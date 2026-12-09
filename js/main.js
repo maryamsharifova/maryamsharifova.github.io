@@ -1392,7 +1392,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (command === "whoami" || command === "cat about.txt") {
         writeLine(whoAmI);
       } else if (command === "skills") {
-        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  HTML & CSS (proficient), Flutter (intermediate), SQL (intermediate), Python (beginner), JavaScript (beginner), REST APIs\nTOOLS\n  Burp Suite, Wireshark, Kali Linux, Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git, Linux");
+        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  HTML & CSS (proficient), Flutter (intermediate), SQL (intermediate), Python (beginner), JavaScript (beginner), REST APIs\nTOOLS\n  Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git, Linux");
       } else if (command === "projects") {
         projectNames.forEach((name, index) => {
           writeProjectLink(`${index + 1}. ${name} · open ${index + 1}`, index + 1);
