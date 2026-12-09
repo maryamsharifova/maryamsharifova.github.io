@@ -1392,7 +1392,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (command === "whoami" || command === "cat about.txt") {
         writeLine(whoAmI);
       } else if (command === "skills") {
-        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  HTML & CSS (proficient), Flutter (intermediate), SQL (intermediate), Python (beginner), JavaScript (beginner), REST APIs\nTOOLS\n  Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git, Linux");
+        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  HTML & CSS (proficient), Flutter (intermediate), SQL (intermediate), Python (beginner), JavaScript (beginner), REST APIs\nTOOLS\n  Burp Suite, Wireshark, Kali Linux, Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git, Linux");
       } else if (command === "projects") {
         projectNames.forEach((name, index) => {
           writeProjectLink(`${index + 1}. ${name} · open ${index + 1}`, index + 1);
@@ -1415,7 +1415,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else if (command === "experience") {
         // Newest first: the current job at Bir ecosystem, then the finished RAM Holding internship.
-        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nPerform penetration tests on the company's products as part of the Product Security team.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
+        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nRun penetration tests on company products, using Burp Suite to test web traffic and Kali Linux tools for recon and scanning.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
       } else if (command === "education") {
         writeLine("BSc Computer Engineering · ADA University · Baku, Azerbaijan · Expected 2030");
       } else if (command === "languages") {
