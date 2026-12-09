@@ -554,7 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const projectPhotos = [
       {
         file: "plant-health-response.jpg",
-        alt: "Screenshot of the plant-health API's JSON response for a wheat disease, Septoria nodorum blotch (Parastagonospora nodorum): its common names, a description, eight symptoms, severity, and prevention, chemical and biological treatment advice, ending with the status COMPLETED.",
+        alt: "Shortened screenshot of the plant-health API's JSON response for a wheat disease, Septoria nodorum blotch (Parastagonospora nodorum): its common names and a description, ending with the status COMPLETED.",
       },
       {
         file: "speech-api.jpg",
@@ -699,36 +699,49 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Built a LEGO Mindstorms EV3 robot in ADA's MakerSpace.", "Programmed the robot with MakeCode blocks and JavaScript.", "Followed a predefined line on its own.", "Used its colour sensor to stay on the line."],
       ];
 
-      // ----- Plant-health request code (plant-health window) -----
-      // A small file-name tab for the top of a framed screenshot ("request.py", "response.json").
-      const createCodeTab = (fileName) => {
-        const tab = document.createElement("div");
-        tab.className = "code-window-tab";
-        tab.textContent = fileName;
-        return tab;
+      // ----- Plant-health screenshots (plant-health window) -----
+      // One plain figure: a screenshot at the column's full width (height: auto in style.css, so
+      // it is always shown whole) with a small caption under it. width/height are the file's
+      // own size, so the browser keeps its space before it loads (no jump).
+      const createPlantHealthFigure = ({ src, width, height, alt, caption, note }) => {
+        const figure = document.createElement("figure");
+        figure.className = "plant-health-figure";
+        const image = document.createElement("img");
+        image.src = src;
+        image.width = width;
+        image.height = height;
+        image.loading = "lazy";
+        image.alt = alt;
+        const figcaption = document.createElement("figcaption");
+        figcaption.textContent = caption;
+        figure.append(image, figcaption);
+        if (note) {
+          const noteLine = document.createElement("span");
+          noteLine.className = "plant-health-note";
+          noteLine.textContent = note;
+          figcaption.append(noteLine);
+        }
+        return figure;
       };
 
-      // The "request.py" window: a screenshot of the Python code I used to call the Kindwise
-      // API (images/projects/plant-health-code.png), under its file-name tab, with a one-line
-      // caption. style.css scales the image to the column's width, so it never scrolls sideways.
-      const createPlantHealthCode = () => {
-        const block = document.createElement("figure");
-        block.className = "plant-health-code";
-        const codeWindow = document.createElement("div");
-        codeWindow.className = "code-window";
-        const image = document.createElement("img");
-        image.className = "plant-health-code-image";
-        image.src = "images/projects/plant-health-code.png";
-        image.alt = "Python code that sends a wheat leaf photo to the Kindwise Crop Health API and prints the JSON result";
-        // The file's own size, so the browser keeps its space before it loads (no jump).
-        image.width = 1081;
-        image.height = 511;
-        codeWindow.append(createCodeTab("request.py"), image);
-        const caption = document.createElement("figcaption");
-        caption.textContent = "The API key is a placeholder; the real one is never stored in code.";
-        block.append(codeWindow, caption);
-        return block;
-      };
+      // The Python code I used to call the Kindwise API, then the (shortened) answer it gave.
+      const createPlantHealthFigures = () => [
+        createPlantHealthFigure({
+          src: "images/projects/plant-health-code.png",
+          width: 1081,
+          height: 511,
+          alt: "Python code that sends the photo wheat.jpg to the Kindwise Crop Health API, asking for common names, description, treatment, symptoms and severity, and prints the JSON result or the error.",
+          caption: "Request: Python code sending a wheat photo to the API",
+          note: "The API key is a placeholder; the real one is never stored in code.",
+        }),
+        createPlantHealthFigure({
+          src: "images/projects/plant-health-response.jpg",
+          width: 1400,
+          height: 497,
+          alt: "Shortened JSON response from the plant-health API: the wheat disease Septoria nodorum blotch (Parastagonospora nodorum), its common names and a description, with the symptoms, severity, prevention and treatment left out, ending with the status COMPLETED.",
+          caption: "Response: the disease the API identified (shortened)",
+        }),
+      ];
 
       // ----- NOT gate demo (logic gates window) -----
       // Two Tinkercad pictures of our NOT gate: in not-gate-on.png the red LED is lit, in
@@ -837,26 +850,13 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         });
         dialogVisual.replaceChildren(visualCopy);
-        // style.css sizes some windows differently by project (the scrollable plant-health
-        // screenshot, the logic gates photo with its NOT gate demo below it).
+        // style.css sizes some windows differently by project (the plant-health screenshots,
+        // the logic gates photo with its NOT gate demo below it).
         dialogVisual.dataset.project = projectSlugs[projectIndex];
 
-        // The tall plant-health screenshot is shown whole, at full width, in a scrollable area. It can
-        // be focused, so keyboard users can scroll it with the arrow keys too.
-        if (visualCopy.querySelector('.project-photo[data-photo="plant-health-response"]')) {
-          visualCopy.tabIndex = 0;
-          visualCopy.setAttribute("role", "region");
-          visualCopy.setAttribute("aria-label", "Full API response screenshot, scrollable");
-          // Frame the screenshot like the code above it, under a "response.json" tab.
-          const responseWindow = document.createElement("div");
-          responseWindow.className = "code-window code-window-response";
-          responseWindow.append(createCodeTab("response.json"), visualCopy);
-          dialogVisual.replaceChildren(responseWindow);
-        }
-
-        // The plant-health window starts with the screenshot of the Python code that called the
-        // Kindwise API, above the response screenshot.
-        if (projectSlugs[projectIndex] === "plant-health-vision") dialogVisual.prepend(createPlantHealthCode());
+        // The plant-health window shows its two screenshots as plain figures instead of the
+        // card's picture: the request code above the API's response.
+        if (projectSlugs[projectIndex] === "plant-health-vision") dialogVisual.replaceChildren(...createPlantHealthFigures());
 
         // The logic gates window gets the Tinkercad NOT gate demo under the real photo.
         if (projectSlugs[projectIndex] === "logic-gates") dialogVisual.append(createNotGateDemo());

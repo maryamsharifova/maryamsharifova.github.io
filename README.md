@@ -80,7 +80,7 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 
 | Project | File name | How it is shown |
 | --- | --- | --- |
-| 1. Plant-health computer vision research | `plant-health-response.jpg` | The card shows the top of the screenshot; the window shows all of it at full width in a scrollable area |
+| 1. Plant-health computer vision research | `plant-health-response.jpg` | The card shows the top of the screenshot at full width; the window shows all of it, uncropped, under the code screenshot |
 | 2. Speech-to-text API for Azerbaijani | `speech-api.jpg` | The whole screenshot on a black background |
 | 3. Running an LLM locally | `local-llm.png` | The whole screenshot on a dark navy background |
 | 4. Logic gates | `logic-gates.jpg` | Photo filling the frame, aimed at the circuit and its LED |
