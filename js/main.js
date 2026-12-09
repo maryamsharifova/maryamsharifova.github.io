@@ -1423,7 +1423,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else if (command === "experience") {
         // Newest first: the current job at Bir ecosystem, then the finished RAM Holding internship.
-        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nRun penetration tests on company products, using Burp Suite to test web traffic and Kali Linux tools for recon and scanning.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
+        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nRun penetration tests on company products, using Burp Suite to test web traffic.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
       } else if (command === "education") {
         writeLine("BSc Computer Engineering · ADA University · Baku, Azerbaijan · Expected 2030");
       } else if (command === "languages") {
