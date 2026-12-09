@@ -9,13 +9,14 @@
    is-visible, has-horizontal-scroll, ...) and sets custom properties (--laptop-scale,
    --lid-angle, --scene-*, --hero-fit-scale, ...) as the page scrolls. The values written
    here for those properties are only starting values or fallbacks.
-   The fonts (Fraunces, Source Serif 4, Inter and JetBrains Mono) are linked from each page's
-   head in one Google Fonts request, so they are ready before the first frame.
+   The fonts (Fraunces, Source Serif 4, Inter, JetBrains Mono, and Allura and Cormorant
+   Garamond for the intro signature) are linked from each page's head in one Google Fonts
+   request, so they are ready before the first frame.
 
    Order of the file:
     1. Page transitions (a short fade between pages)
     2. Theme variables: light colours by default, dark-mode overrides
-    3. Base styles
+    3. Base styles and typography roles (which font each kind of text uses)
     4. Shared theme control (gradient text and the sun/moon theme button)
     5. Light-mode adjustments
     6. Shared page layout (one content width and side margin for every page)
@@ -34,7 +35,8 @@
    15. Part 4: project cards and their animated demos
    16. Resume (player card, missions, certificates) and Contact
    17. Closing laptop at the end of Contact, then the Resume and Contact phone rules
-   18. Projects: the pinned sideways track and the project window (dialog)
+   18. Projects: the pinned sideways track, how the card photos and screenshots are framed,
+       and the project window (dialog)
    19. Security lab: the "Phishing or legit?" game
    20. Short screens (phones held sideways), last so they win over the rules above
 
@@ -4597,12 +4599,12 @@ a.contact-value:hover,
   display: none;
 }
 
-/* ----- How each project photo is framed in the project window (data-photo is the file name,
-   set by main.js); the cards show every photo in the dark window below instead. ----- */
-/* Screenshots are shown whole (contain), never cut off. The space around them gets the
-   screenshot's own background, so the image and the frame look like one dark panel. */
-/* The speech-to-text terminal and the local LLM screenshots are both on black: each fills
-   the whole visual box, centred and shown whole, with black around it in both themes. */
+/* ----- How each project photo is framed (data-photo is the file name, set by main.js) -----
+   On the cards, the three screenshots get the tall dark window below and the three photos
+   fill their frame (cover, further down). The project window copies the card's visual and
+   uses these rules as they are. */
+/* In the project window, the speech-to-text terminal and the local LLM screenshots are shown
+   whole (contain), centred on black in both themes, so image and frame read as one panel. */
 .project-photo[data-photo="speech-api"],
 .project-photo[data-photo="local-llm"] {
   object-fit: contain;
@@ -4613,7 +4615,8 @@ a.contact-value:hover,
 /* ----- Screenshots on the project cards: a tall dark window -----
    Once main.js has added a screenshot (plant health, speech-to-text and local LLM: the
    entries with a windowTitle, which main.js copies to data-window-title), the card's visual
-   becomes the same tall dark window, in both themes: the card's full height on the sideways track, 16rem when stacked.
+   becomes the same tall dark window, in both themes: the card's full height on the sideways
+   track, and 7:6 (at most 24rem) when the cards are stacked (see the phone rules).
    The photo is shown whole at the window's full width, centred vertically (contain), never
    cropped or stretched. Scoped to .project-card: the project window copies this visual and
    frames it itself (see "Photos in the project window").
@@ -4661,7 +4664,8 @@ a.contact-value:hover,
   object-position: center;
 }
 
-/* Photos fill the frame (cover), aimed at the part that matters. */
+/* The three photos fill their frame (cover), on the cards and in the project window, each
+   aimed at the part that matters. */
 /* The breadboard: aimed left of centre, so the green output LED and its wiring stay in view
    even on the narrow desktop card. */
 .project-photo[data-photo="logic-gates"] {

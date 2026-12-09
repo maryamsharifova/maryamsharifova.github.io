@@ -24,7 +24,7 @@
 //  15. Home laptop intro (only on index.html):
 //      a. constants for the balcony photo, perspective, laptop poses and timeline,
 //      b. the homepage copy on the screen and the dive into the hero (updateHeroScene),
-//      c. the typewriter line,
+//      c. the typewriter line and the signature greeting,
 //      d. the scroll loop (updateLaptop / requestLaptopUpdate),
 //      e. balcony photo placement and the camera maths,
 //      f. live photo details drawn on a canvas (createBalconyLife),
@@ -2582,6 +2582,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     const started = performance.now();
+    // One animation frame: widen the bar by the share of the 3 seconds that has passed.
     const step = (now) => {
       const share = Math.min(1, (now - started) / 3000);
       signatureSweepBar.setAttribute("width", String(sweepWidth * easeInOut(share)));
