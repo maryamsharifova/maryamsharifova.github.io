@@ -2,7 +2,7 @@
 <!--
   index.html: the Home page of my portfolio, one long page with every section.
   Order: head, the laptop intro (balcony photo and 3D laptop), the homepage hero, then the
-  About, Projects, Resume, Security lab and Contact sections (ending with the closing laptop),
+  About, Projects, Resume, Security lab, Memories and Contact sections (ending with the closing laptop),
   the project window, the floating navigation and the footer.
   It shares css/style.css and js/main.js with the separate pages, which hold the same sections.
 -->
@@ -23,13 +23,15 @@
     <!-- Connect to the font host early so text appears in the right typeface sooner. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- One request for all six fonts: Allura (the handwritten signature in the Home intro),
-         Cormorant Garamond italic 400 (the typing line under the signature), Fraunces (headings)
-         and Source Serif 4 (body text), both with their optical-size axis (opsz), plus Inter
-         (interface text) and JetBrains Mono (labels and code). display=swap shows text in a
+    <!-- One request for all eight fonts: Allura (the handwritten signature in the Home intro),
+         Cormorant Garamond italic 400 (the typing line under the signature) and 500 (Memories
+         captions), Fraunces (headings) and Source Serif 4 (body text), both with their
+         optical-size axis (opsz), Inter (interface text) and JetBrains Mono (labels and code),
+         plus Playfair Display 500 and 500 italic and DM Sans 400 and 500, which only the
+         warm Memories section uses. display=swap shows text in a
          fallback font until each one loads; the signature itself waits for Allura (see main.js),
          so it is never drawn in a fallback font. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=DM+Sans:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <!-- Load the balcony photo early: it is the first thing the Home intro shows. -->
     <link rel="preload" as="image" href="images/balcony-empty.jpg" fetchpriority="high">
@@ -826,11 +828,124 @@
         </div>
       </section>
 
+      <!-- ===== Memories: a warm photo strip with its own fonts and colours (only on Home). =====
+           Each photo has a data-color tint; main.js fades the section background to it on hover
+           or focus (on phones: the photo nearest the centre while swiping), lets a mouse drag the
+           strip sideways and fills the progress line. Everything else is in style.css under
+           "Memories".
+
+           HOW TO ADD A REAL PHOTO (one line per photo):
+           1. Put the image in images/memories/, for example images/memories/01.jpg.
+           2. In its item below, replace the placeholder line
+                <span class="memory-placeholder" aria-hidden="true"></span>
+              with
+                <img src="images/memories/01.jpg" width="1200" height="1500" loading="lazy" alt="What the photo shows">
+              using the image's real width and height in pixels, and an alt text that describes it.
+           3. Change "Photo 01" to your caption and "2026" to the date.
+           The frame size comes from --w and --h on the item (width and height, in units of about
+           1rem that grow a little on big screens), and the photo is cropped to fill it, so adjust
+           them to match the photo's shape if you like (for example --w: 12; --h: 16 for 3:4).
+           data-color is the soft tint the background takes for that photo. -->
+      <section id="memories" class="memories-section home-section" aria-labelledby="memories-title">
+        <div class="memories-inner">
+          <!-- Heading on the left, the short italic note on the right (below it on phones). -->
+          <header class="memories-intro">
+            <div>
+              <p class="memories-eyebrow" data-reveal>05 · MEMORIES</p>
+              <h2 class="memories-title" id="memories-title" data-reveal>Little things<br><em>I keep.</em></h2>
+            </div>
+            <p class="memories-note" data-reveal>A few moments from my camera roll, the days I wanted to remember.</p>
+          </header>
+        </div>
+
+        <!-- The strip scrolls sideways on its own (touch swipe, trackpad, or mouse drag via
+             main.js); the page still scrolls up and down over it as usual. -->
+        <div class="memories-strip" data-reveal>
+          <ul class="memories-track" aria-label="Photos">
+            <li class="memory" data-color="#f1d5c1" style="--w: 15; --h: 19">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <span class="memory-placeholder" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <span class="memory-caption">Photo 01</span>
+                  <span class="memory-date">2026</span>
+                </figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#dde3cb" style="--w: 12; --h: 15">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <span class="memory-placeholder" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <span class="memory-caption">Photo 02</span>
+                  <span class="memory-date">2026</span>
+                </figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#efd1cd" style="--w: 20; --h: 14">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <span class="memory-placeholder" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <span class="memory-caption">Photo 03</span>
+                  <span class="memory-date">2026</span>
+                </figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#d6e1e4" style="--w: 13; --h: 13">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <span class="memory-placeholder" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <span class="memory-caption">Photo 04</span>
+                  <span class="memory-date">2026</span>
+                </figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#f1e1bb" style="--w: 16; --h: 21">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <span class="memory-placeholder" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <span class="memory-caption">Photo 05</span>
+                  <span class="memory-date">2026</span>
+                </figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#e2d6e4" style="--w: 11.5; --h: 16">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <span class="memory-placeholder" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <span class="memory-caption">Photo 06</span>
+                  <span class="memory-date">2026</span>
+                </figcaption>
+              </figure>
+            </li>
+          </ul>
+        </div>
+
+        <!-- A thin line that fills as the strip scrolls, and a hint that changes with the device. -->
+        <div class="memories-inner memories-footer" data-reveal>
+          <span class="memories-progress" aria-hidden="true"><span></span></span>
+          <span class="memories-hint">
+            <span class="memories-hint-pointer">drag to wander</span>
+            <span class="memories-hint-touch">swipe to wander</span>
+          </span>
+        </div>
+      </section>
+
       <!-- ===== Contact: the same content as contact.html, so its styles and scripts apply unchanged. ===== -->
       <section id="contact" class="page-content contact-page home-section">
         <!-- Intro heading with the gradient "Let's talk." text. -->
         <section class="page-intro contact-intro" aria-labelledby="contact-title">
-          <p class="eyebrow" data-reveal>05 · CONTACT</p>
+          <p class="eyebrow" data-reveal>06 · CONTACT</p>
           <h2 class="page-title" id="contact-title" data-reveal>
            <span class="talk-link gradient-text">Let's talk.</span>
           </h2>
@@ -1019,13 +1134,17 @@
     </dialog>
 
     <!-- Floating navigation pill, shown once the hero has settled. On Home its links scroll to the
-         sections above; on the other pages main.js builds the same pill itself. -->
+         sections above; on the other pages main.js builds the same pill itself.
+         Three links carry a short label too: on phones under 414px wide, style.css shows "Work",
+         "CV" and "Photos" instead, so all seven links fit on one line. aria-label keeps the full
+         name for screen readers. -->
     <nav class="floating-nav" aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#resume">Resume</a>
+      <a href="#projects" aria-label="Projects"><span class="nav-label-full">Projects</span><span class="nav-label-short">Work</span></a>
+      <a href="#resume" aria-label="Resume"><span class="nav-label-full">Resume</span><span class="nav-label-short">CV</span></a>
       <a href="#lab">Lab</a>
+      <a href="#memories" aria-label="Memories"><span class="nav-label-full">Memories</span><span class="nav-label-short">Photos</span></a>
       <a href="#contact">Contact</a>
       <button class="theme-toggle floating-theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
         <svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false">

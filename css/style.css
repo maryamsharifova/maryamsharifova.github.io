@@ -9,8 +9,8 @@
    is-visible, has-horizontal-scroll, ...) and sets custom properties (--laptop-scale,
    --lid-angle, --scene-*, --hero-fit-scale, ...) as the page scrolls. The values written
    here for those properties are only starting values or fallbacks.
-   The fonts (Fraunces, Source Serif 4, Inter, JetBrains Mono, and Allura and Cormorant
-   Garamond for the intro signature) are linked from each page's head in one Google Fonts
+   The fonts (Fraunces, Source Serif 4, Inter, JetBrains Mono, Allura and Cormorant
+   Garamond for the intro signature, and Playfair Display and DM Sans for Memories) are linked from each page's head in one Google Fonts
    request, so they are ready before the first frame.
 
    Order of the file:
@@ -38,7 +38,8 @@
    18. Projects: the pinned sideways track, how the card photos and screenshots are framed,
        and the project window (dialog)
    19. Security lab: the "Phishing or legit?" game
-   20. Short screens (phones held sideways), last so they win over the rules above
+   20. Memories (Home only): the warm photo strip with its own fonts and colours
+   21. Short screens (phones held sideways), last so they win over the rules above
 
    Most parts keep their own phone (max-width) and prefers-reduced-motion rules right after
    them, so everything about one part is in one place.
@@ -2307,11 +2308,33 @@ b {
   }
 }
 
+/* Short nav labels. Projects, Resume and Memories hold both a full and a short label; the
+   short one ("Work", "CV", "Photos") is hidden except on phones under 414px wide, where the
+   seven full labels at 12px would not fit on one line. The text size stays 12px. */
+.nav-label-short {
+  display: none;
+}
+
+@media (max-width: 413px) {
+  .floating-nav .nav-label-full {
+    display: none;
+  }
+
+  .floating-nav .nav-label-short {
+    display: inline;
+  }
+}
+
 /* On the narrowest phones (under 360px, such as 320px) the 12px labels need 1px less side
-   padding per link, so the six links and the theme button still fit inside the pill. */
+   padding per link, and the theme button loses its small side margin, so the seven links and
+   the theme button still fit inside the pill. */
 @media (max-width: 359px) {
   .floating-nav > a {
     padding-inline: 0.2rem;
+  }
+
+  .floating-theme-toggle {
+    margin-inline: 0;
   }
 }
 
@@ -5445,6 +5468,351 @@ html.project-window-open {
   }
 
   .lab-answer:hover {
+    transform: none;
+  }
+}
+
+/* ===== Memories (Home only): a warm photo strip ===== */
+/* This section is warm on purpose: cream and terracotta instead of the site's cool greys, and
+   its own fonts (Playfair Display, Cormorant Garamond and DM Sans, linked in index.html), which
+   nothing else uses. Its top and bottom spacing come from .home-section, like every section.
+   It spans the full window width so its background fills the band edge to edge; the heading
+   and the footer line sit in .memories-inner, which has the shared content width.
+   main.js sets these custom properties:
+     --memory-tint on each .memory, from its data-color (the photo's soft tint);
+     --memories-tint on the section, the tint of the photo being hovered, focused or, on touch
+       screens, nearest the centre, together with the is-tinted class;
+     --memories-progress on the section, from 0 to 1, how far the strip is scrolled. */
+.memories-section {
+  /* Light mode colours. */
+  --memories-default: #f6ede2;
+  --memories-text: #3d2418;
+  --memories-muted: rgb(61 36 24 / 74%);
+  --memories-label: #b5603a;
+  --memories-accent: #c4683f;
+  --memories-line: rgb(61 36 24 / 16%);
+  --memories-shadow: rgb(61 36 24 / 14%);
+  --memories-bg: var(--memories-default);
+  /* The size unit of the photo frames: each frame is --w by --h of these. It is 1rem up to
+     a 1366px window and grows with wider windows (1.17vw), so the strip still runs past the
+     edge on big monitors instead of all six photos fitting with nothing left to drag. */
+  --memory-unit: max(1rem, 1.17vw);
+  background-color: var(--memories-bg);
+  color: var(--memories-text);
+  font-family: "DM Sans", var(--font-ui);
+  /* The soft fade between tints when another photo is hovered. */
+  transition: background-color 0.8s ease;
+}
+
+/* A photo is active: the background takes its tint. */
+.memories-section.is-tinted {
+  --memories-bg: var(--memories-tint);
+}
+
+/* Dark mode: a warm dark brown with cream text. The tints are mixed into the dark brown
+   (only 24% tint), so they read as deeper, darker versions and the cream text stays readable. */
+:root[data-theme="dark"] .memories-section {
+  --memories-default: #2a1d17;
+  --memories-text: #f5e4d0;
+  --memories-muted: rgb(245 228 208 / 76%);
+  --memories-label: #e0a46a;
+  --memories-accent: #e0a46a;
+  --memories-line: rgb(245 228 208 / 18%);
+  --memories-shadow: rgb(0 0 0 / 38%);
+}
+
+:root[data-theme="dark"] .memories-section.is-tinted {
+  --memories-bg: color-mix(in srgb, var(--memories-tint) 24%, #2a1d17);
+}
+
+.memories-inner {
+  width: var(--site-content-width);
+  margin-inline: auto;
+}
+
+/* Heading on the left and the italic note on the right, sharing one bottom line. */
+.memories-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* The small "05 · MEMORIES" label, letter-spaced in terracotta. */
+.memories-eyebrow {
+  margin: 0 0 1rem;
+  color: var(--memories-label);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* "Little things / I keep." at the same size as the About heading. */
+.memories-title {
+  margin: 0;
+  color: var(--memories-text);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 5.4rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+.memories-title em {
+  color: var(--memories-accent);
+  font-style: italic;
+}
+
+.memories-note {
+  margin: 0;
+  color: var(--memories-muted);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* The strip: its own sideways scroll area, full width. A trackpad or a touch swipe scrolls it
+   natively; main.js adds mouse dragging. It only overflows sideways, so a vertical wheel or
+   swipe over it still scrolls the page. The scrollbar is hidden; the progress line replaces it. */
+.memories-strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* A swipe that reaches the end of the strip does not turn into a "back" gesture. */
+  overscroll-behavior-x: contain;
+  /* Snapped photos line up with the heading's left edge. */
+  scroll-padding-inline: var(--site-gutter);
+  scrollbar-width: none;
+}
+
+.memories-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* The row of photos. Its side padding equals the site margin, so the first photo starts under
+   the heading and the last one keeps the same space at the end. The top padding leaves room
+   for the hover lift and the focus outline. */
+.memories-track {
+  width: max-content;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  margin: 0;
+  padding: 1rem var(--site-gutter) 0.5rem;
+  list-style: none;
+}
+
+/* One photo. --w and --h on the item (in --memory-unit) set its frame, so each one has its
+   own size. */
+.memory {
+  --memory-tint: #ead8c6;
+  flex: none;
+  width: calc(var(--w) * var(--memory-unit));
+}
+
+.memory-figure {
+  margin: 0;
+  border-radius: 18px;
+  outline: none;
+}
+
+.memory-photo {
+  position: relative;
+  height: calc(var(--h) * var(--memory-unit));
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 0.6rem 1.6rem var(--memories-shadow);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+}
+
+/* The placeholder and, later, the real photo fill the frame. object-fit: cover crops the photo
+   to the frame's shape instead of stretching it. Images cannot be dragged out of the strip. */
+.memory-photo img,
+.memory-placeholder {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Until the photos arrive: a soft gradient in the photo's own tint, with a light glow. */
+.memory-placeholder {
+  background:
+    radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--memory-tint) 40%, #fff) 0, transparent 58%),
+    linear-gradient(155deg, color-mix(in srgb, var(--memory-tint) 72%, #fff), var(--memory-tint) 52%, color-mix(in srgb, var(--memory-tint) 80%, #b5603a));
+}
+
+:root[data-theme="dark"] .memory-placeholder {
+  background:
+    radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--memory-tint) 30%, transparent) 0, transparent 58%),
+    linear-gradient(155deg, color-mix(in srgb, var(--memory-tint) 74%, #2a1d17), color-mix(in srgb, var(--memory-tint) 46%, #2a1d17));
+}
+
+/* Keyboard focus: a terracotta ring around the photo. */
+.memory-figure:focus-visible .memory-photo {
+  outline: 2px solid var(--memories-label);
+  outline-offset: 4px;
+}
+
+/* Caption and date. The fixed height (room for two caption lines and the date) keeps the
+   photos' bottom edges in one line even if a caption wraps; longer captions are cut at two lines. */
+.memory-figure figcaption {
+  height: 4.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.85rem;
+}
+
+.memory-caption {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.memory-date {
+  color: var(--memories-label);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* The progress line and the hint under the strip. */
+.memories-footer {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+
+.memories-progress {
+  position: relative;
+  width: min(22rem, 50%);
+  height: 1px;
+  overflow: hidden;
+  background: var(--memories-line);
+}
+
+.memories-progress span {
+  position: absolute;
+  inset: 0;
+  background: var(--memories-label);
+  transform: scaleX(var(--memories-progress, 0));
+  transform-origin: left center;
+}
+
+.memories-hint {
+  color: var(--memories-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+/* main.js adds is-static when every photo fits and there is nothing to scroll. */
+.memories-section.is-static .memories-footer {
+  visibility: hidden;
+}
+
+/* Touch screens see "swipe to wander"; a mouse or trackpad sees "drag to wander". */
+.memories-hint-pointer {
+  display: none;
+}
+
+/* Mouse and trackpad: a grab hand over the strip, and photos lift a little on hover or focus. */
+@media (hover: hover) and (pointer: fine) {
+  .memories-hint-pointer {
+    display: inline;
+  }
+
+  .memories-hint-touch {
+    display: none;
+  }
+
+  /* A direct value beats the cursor: none that body.has-custom-cursor passes down. */
+  .memories-strip {
+    cursor: grab;
+  }
+
+  /* While dragging: a closed hand, and no text selection. */
+  .memories-strip.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /* Hide the custom cursor dot and ring over the strip, so only the hand shows. */
+  body.has-custom-cursor:has(.memories-strip:hover) .custom-cursor-dot,
+  body.has-custom-cursor:has(.memories-strip:hover) .custom-cursor-ring {
+    opacity: 0;
+  }
+
+  .memory-figure:hover .memory-photo,
+  .memory-figure:focus-visible .memory-photo {
+    box-shadow: 0 1.2rem 2.4rem var(--memories-shadow);
+    transform: translateY(-8px);
+  }
+}
+
+/* Touch screens: native swipe that snaps each photo to the left edge (no custom drag). */
+@media (hover: none), (pointer: coarse) {
+  .memories-strip {
+    scroll-snap-type: x mandatory;
+  }
+
+  .memory {
+    scroll-snap-align: start;
+  }
+}
+
+/* Tablets: slightly smaller photos. */
+@media (max-width: 1024px) {
+  .memories-section {
+    --memory-unit: 0.86rem;
+  }
+}
+
+/* Phones: the note goes under the heading, and the photos are smaller so two or three show. */
+@media (max-width: 760px) {
+  .memories-section {
+    --memory-unit: 0.7rem;
+  }
+
+  .memories-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .memories-note {
+    max-width: 24rem;
+  }
+
+  .memory-caption {
+    font-size: 1.1rem;
+  }
+}
+
+/* Reduced motion: the background changes at once, and photos do not lift. (main.js also
+   skips the momentum after a drag and scrolls focused photos into view without gliding.) */
+@media (prefers-reduced-motion: reduce) {
+  .memories-section,
+  .memory-photo {
+    transition: none;
+  }
+
+  .memory-figure:hover .memory-photo,
+  .memory-figure:focus-visible .memory-photo {
     transform: none;
   }
 }

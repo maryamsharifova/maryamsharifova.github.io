@@ -20,7 +20,8 @@
 //  11. Resume quest timeline: a line that grows as the visitor scrolls.
 //  12. Closing laptop at the end of Contact: the lid shuts as the page ends.
 //  13. Security lab: the "Phishing or legit?" email game.
-//  14. Home laptop intro (only on index.html):
+//  14. Memories (Home only): the warm photo strip.
+//  15. Home laptop intro (only on index.html):
 //      a. constants for the balcony photo, perspective, laptop poses and timeline,
 //      b. the homepage copy on the screen and the dive into the hero (updateHeroScene),
 //      c. the typewriter line and the signature greeting,
@@ -112,12 +113,16 @@ document.addEventListener("DOMContentLoaded", () => {
     rail.setAttribute("aria-label", "Page shortcuts");
     // Links in the floating nav on the separate pages. The Security lab has no page of its own:
     // it is a section at the end of resume.html (and on Home, whose nav is in index.html).
+    // Memories is only on Home, so its link opens Home at that section.
+    // Each entry is [label, link, optional short label]. The short label replaces the full one
+    // on phones under 414px wide (see style.css), so all seven links fit on one line.
     const pages = [
       ["Home", "index.html"],
       ["About", "about.html"],
-      ["Projects", "projects.html"],
-      ["Resume", "resume.html"],
+      ["Projects", "projects.html", "Work"],
+      ["Resume", "resume.html", "CV"],
       ["Lab", "resume.html#lab"],
+      ["Memories", "index.html#memories", "Photos"],
       ["Contact", "contact.html"],
     ];
     // The file name of this page (an empty path, like "/", means the home page).
@@ -125,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // The long Home page holds every section, so its dots scroll there instead of opening pages.
     const isLongHome = Boolean(document.querySelector(".home-section"));
     // The right-edge dots: every page, plus the Security lab, which is a section on Home and at
-    // the end of resume.html.
+    // the end of resume.html, and Memories, which is only on Home.
     // Each entry is [label, link on the separate pages, section id on Home].
     const railLinks = [
       ["Home", "index.html", "home"],
@@ -133,6 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ["Projects", "projects.html", "projects"],
       ["Resume", "resume.html", "resume"],
       ["Security lab", "resume.html#lab", "lab"],
+      ["Memories", "index.html#memories", "memories"],
       ["Contact", "contact.html", "contact"],
     ];
 
@@ -166,10 +172,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!floatingNav.classList.contains("floating-nav")) {
       floatingNav.className = "floating-nav";
       floatingNav.setAttribute("aria-label", "Main navigation");
-      pages.forEach(([label, href]) => {
+      pages.forEach(([label, href, shortLabel]) => {
         const link = document.createElement("a");
         link.href = href;
-        link.textContent = label;
+        if (shortLabel) {
+          // Both labels are in the link and CSS shows one; aria-label always gives the full name.
+          link.setAttribute("aria-label", label);
+          const full = document.createElement("span");
+          full.className = "nav-label-full";
+          full.textContent = label;
+          const short = document.createElement("span");
+          short.className = "nav-label-short";
+          short.textContent = shortLabel;
+          link.append(full, short);
+        } else {
+          link.textContent = label;
+        }
         floatingNav.append(link);
       });
 
@@ -266,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const initializeHomeNavigation = () => {
     if (!document.querySelector(".home-section")) return;
 
-    const sections = ["home", "about", "projects", "resume", "lab", "contact"]
+    const sections = ["home", "about", "projects", "resume", "lab", "memories", "contact"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     // Turn a hash such as "#about" into its section element, or undefined if it is not one.
@@ -1732,6 +1750,192 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   initializeSecurityLab();
+
+  // ===== Memories photo strip (Home only) =====
+  // The strip itself is a native sideways scroll area (see "Memories" in style.css), so a
+  // trackpad and a touch swipe already work. This adds what the browser does not do:
+  //   - the section background takes the active photo's tint (data-color): the hovered or
+  //     focused photo, or on touch screens the photo nearest the centre while swiping;
+  //   - dragging with a mouse, with a little momentum after release (mouse only: touch keeps
+  //     the browser's own swipe, so vertical page scrolling is never blocked);
+  //   - the progress line under the strip;
+  //   - a photo reached with Tab glides fully into view.
+  // It only changes the strip's own scrollLeft, never the page scroll, so the Projects
+  // sideways track (which follows the page scroll) is not affected.
+  const initializeMemories = () => {
+    const section = document.querySelector(".memories-section");
+    const strip = section?.querySelector(".memories-strip");
+    if (!strip) return;
+
+    const items = [...strip.querySelectorAll(".memory")];
+    // Touch screens (no hover): the centre photo sets the tint, and there is no custom drag.
+    const touchScreen = window.matchMedia("(hover: none), (pointer: coarse)");
+
+    // Each photo's tint also colours its placeholder gradient (style.css reads --memory-tint).
+    items.forEach((item) => {
+      if (item.dataset.color) item.style.setProperty("--memory-tint", item.dataset.color);
+    });
+
+    // Fade the background to this photo's tint, or back to the default with no photo.
+    // style.css does the 0.8s fade (none with reduced motion) and the deeper dark-mode mix.
+    let tintedItem = null;
+    const setTint = (item) => {
+      if (item === tintedItem) return;
+      tintedItem = item;
+      if (item?.dataset.color) {
+        section.style.setProperty("--memories-tint", item.dataset.color);
+        section.classList.add("is-tinted");
+      } else {
+        section.classList.remove("is-tinted");
+      }
+    };
+
+    // Mouse and trackpad: the photo under the pointer, until the pointer leaves the strip.
+    let pointerInside = false;
+    strip.addEventListener("pointerover", (event) => {
+      if (event.pointerType !== "mouse") return;
+      pointerInside = true;
+      const item = event.target.closest(".memory");
+      if (item) setTint(item);
+    });
+    strip.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse") return;
+      pointerInside = false;
+      // Keep the tint while a photo inside still has keyboard focus.
+      if (!strip.contains(document.activeElement)) setTint(null);
+    });
+
+    // Keyboard: the focused photo sets the tint and glides into view (at once with reduced
+    // motion). Only for keyboard focus (:focus-visible), so a mouse press never moves the strip.
+    strip.addEventListener("focusin", (event) => {
+      const item = event.target.closest(".memory");
+      if (!item) return;
+      setTint(item);
+      if (event.target.matches(":focus-visible")) {
+        item.scrollIntoView({
+          behavior: reducedMotion.matches ? "auto" : "smooth",
+          block: "nearest",
+          inline: "nearest",
+        });
+      }
+    });
+    strip.addEventListener("focusout", (event) => {
+      if (!strip.contains(event.relatedTarget) && !pointerInside) setTint(null);
+    });
+
+    // Mouse dragging with momentum. The speed is a running average of the last moves (pixels per
+    // millisecond); after release the strip keeps gliding at that speed, slowing by 6% a frame.
+    let drag = null;
+    let glideFrame = 0;
+    const stopGlide = () => {
+      window.cancelAnimationFrame(glideFrame);
+      glideFrame = 0;
+    };
+
+    strip.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      // No text selection, no image drag and no focus jump while dragging.
+      event.preventDefault();
+      stopGlide();
+      drag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startScroll: strip.scrollLeft,
+        lastX: event.clientX,
+        lastTime: event.timeStamp,
+        speed: 0,
+      };
+      // Keep receiving moves even if the pointer leaves the strip mid-drag.
+      strip.setPointerCapture(event.pointerId);
+      strip.classList.add("is-dragging");
+    });
+
+    strip.addEventListener("pointermove", (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      strip.scrollLeft = drag.startScroll - (event.clientX - drag.startX);
+      const elapsed = event.timeStamp - drag.lastTime;
+      if (elapsed > 0) {
+        drag.speed = 0.8 * ((drag.lastX - event.clientX) / elapsed) + 0.2 * drag.speed;
+      }
+      drag.lastX = event.clientX;
+      drag.lastTime = event.timeStamp;
+    });
+
+    const endDrag = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const { speed, lastTime } = drag;
+      drag = null;
+      strip.classList.remove("is-dragging");
+      // No glide with reduced motion, or when the mouse stood still before it was released.
+      if (reducedMotion.matches || event.timeStamp - lastTime > 80) return;
+      let step = speed * 16; // pixels per frame (about 16ms)
+      const glide = () => {
+        step *= 0.94;
+        const before = strip.scrollLeft;
+        strip.scrollLeft += step;
+        // Stop when it is slow enough or has reached either end of the strip.
+        if (Math.abs(step) < 0.4 || Math.abs(strip.scrollLeft - before) < 0.5) {
+          glideFrame = 0;
+          return;
+        }
+        glideFrame = window.requestAnimationFrame(glide);
+      };
+      glideFrame = window.requestAnimationFrame(glide);
+    };
+    strip.addEventListener("pointerup", endDrag);
+    strip.addEventListener("pointercancel", endDrag);
+    // A wheel or trackpad scroll takes over from a glide that is still running.
+    strip.addEventListener("wheel", stopGlide, { passive: true });
+
+    // The photo whose centre is closest to the strip's centre.
+    const centreItem = () => {
+      const bounds = strip.getBoundingClientRect();
+      const middle = bounds.left + bounds.width / 2;
+      let closest = null;
+      let closestDistance = Infinity;
+      items.forEach((item) => {
+        const box = item.getBoundingClientRect();
+        const distance = Math.abs(box.left + box.width / 2 - middle);
+        if (distance < closestDistance) {
+          closest = item;
+          closestDistance = distance;
+        }
+      });
+      return closest;
+    };
+
+    // Progress line (0 to 1). When every photo fits (nothing to scroll), is-static hides the
+    // line and the hint. On touch screens a swipe also moves the tint to the centre photo.
+    // At most one update per frame.
+    let scrollFrame = 0;
+    const updateStrip = (fromSwipe) => {
+      scrollFrame = 0;
+      const maxScroll = strip.scrollWidth - strip.clientWidth;
+      section.classList.toggle("is-static", maxScroll < 2);
+      const progress = maxScroll < 2 ? 1 : Math.min(1, Math.max(0, strip.scrollLeft / maxScroll));
+      section.style.setProperty("--memories-progress", progress.toFixed(4));
+      if (fromSwipe && touchScreen.matches) setTint(centreItem());
+    };
+    strip.addEventListener("scroll", () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(() => updateStrip(true));
+    }, { passive: true });
+    window.addEventListener("resize", () => updateStrip(false));
+    // Fonts change the caption sizes, so measure again once they have loaded.
+    document.fonts?.ready.then(() => updateStrip(false));
+    updateStrip(false);
+
+    // When the section leaves the screen, its background returns to the default (this matters
+    // on touch screens, where nothing like "pointer leaves" resets the tint).
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) setTint(null);
+        });
+      }).observe(section);
+    }
+  };
+
+  initializeMemories();
 
 
   // ===== Home laptop intro =====
