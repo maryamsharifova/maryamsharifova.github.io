@@ -848,10 +848,14 @@
            The frame size comes from --w and --h on the item (width and height, in units of about
            1rem that grow a little on big screens), and the photo is cropped to fill it, so adjust
            them to match the photo's shape if you like (for example --w: 12; --h: 16 for 3:4).
-           data-color is the soft tint the background takes for that photo. -->
+           data-color is the photo's colour for the glow behind it. Once a real photo is in place,
+           main.js reads its colour from the image itself and only falls back to data-color
+           when the browser does not allow that (for example when the page is opened from file://). -->
       <section id="memories" class="memories-section home-section" aria-labelledby="memories-title">
         <!-- The section's two slow, drifting colour glows (drawn by style.css, decoration only). -->
         <div class="memories-glows" aria-hidden="true"></div>
+        <!-- A big soft glow in the colour of the photo being looked at (style.css and main.js). -->
+        <div class="memories-spot" aria-hidden="true"></div>
         <div class="memories-inner">
           <!-- Heading on the left, the short italic note on the right (below it on phones). -->
           <header class="memories-intro">
@@ -867,7 +871,7 @@
              main.js); the page still scrolls up and down over it as usual. -->
         <div class="memories-strip" data-reveal>
           <ul class="memories-track" aria-label="Photos">
-            <li class="memory" data-color="#e5d0c0" style="--w: 15; --h: 19">
+            <li class="memory" data-color="#e8b4b8" style="--w: 15; --h: 19">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
                   <span class="memory-placeholder" aria-hidden="true"></span>
@@ -878,7 +882,7 @@
                 </figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#dcdccb" style="--w: 12; --h: 15">
+            <li class="memory" data-color="#b7cde3" style="--w: 12; --h: 15">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
                   <span class="memory-placeholder" aria-hidden="true"></span>
@@ -889,7 +893,7 @@
                 </figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#e6d3cf" style="--w: 20; --h: 14">
+            <li class="memory" data-color="#f0c3a0" style="--w: 20; --h: 14">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
                   <span class="memory-placeholder" aria-hidden="true"></span>
@@ -900,7 +904,7 @@
                 </figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#d8dcdc" style="--w: 13; --h: 13">
+            <li class="memory" data-color="#dba7b5" style="--w: 13; --h: 13">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
                   <span class="memory-placeholder" aria-hidden="true"></span>
@@ -911,7 +915,7 @@
                 </figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#e3d6bf" style="--w: 16; --h: 21">
+            <li class="memory" data-color="#a9b6c9" style="--w: 16; --h: 21">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
                   <span class="memory-placeholder" aria-hidden="true"></span>
@@ -922,7 +926,7 @@
                 </figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#dcd6dc" style="--w: 11.5; --h: 16">
+            <li class="memory" data-color="#e6c79a" style="--w: 11.5; --h: 16">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
                   <span class="memory-placeholder" aria-hidden="true"></span>

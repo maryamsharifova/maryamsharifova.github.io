@@ -5540,44 +5540,29 @@ html.project-window-open {
    nothing else uses. Its top and bottom spacing come from .home-section, like every section.
    It spans the full window width; the heading and the footer line sit in .memories-inner,
    which has the shared content width.
-   Its background follows the same system as the other sections: two large soft glows (in
-   .memories-glows) that reach across its top and bottom edges and drift slowly, sand and amber
-   by default. In light mode they sit on a sand paper layer (::before) that is feathered at the
-   top and bottom; in dark mode on the shared dark base. The photo being looked at recolours the
-   glows.
+   Its background follows the same system as the other sections: the shared base and page
+   grain, with two large soft sand glows (in .memories-glows) that reach across its top and
+   bottom edges and drift slowly. On top of them, .memories-spot is a big soft glow in the
+   colour of the photo being looked at, which glides behind that photo.
    main.js sets these custom properties:
-     --memory-tint on each .memory, from its data-color (the photo's soft tint);
-     --memories-tint on the section, the tint of the photo being hovered, focused or, on touch
-       screens, nearest the centre, together with the is-tinted class;
+     --memory-tint on each .memory, from its data-color (or a real photo's own colour);
+     --memories-tint on the section, the colour of the photo being hovered, focused or, on
+       touch screens, nearest the centre, together with the is-tinted class (and is-active on
+       that photo);
+     --spot-x and --spot-y on the section, the centre of that photo in the section, in px;
      --memories-progress on the section, from 0 to 1, how far the strip is scrolled. */
-
-/* The glow colours are registered as colours, so the browser can fade them smoothly (0.8s)
-   from one photo's tint to the next. */
-@property --memories-glow-main {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
-@property --memories-glow-soft {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
 .memories-section {
-  /* Light mode colours: a muted sand, like textured paper (::before below). The terracottas
-     are deep enough to read on the sand and under every tint: the small label and date lines
-     at least 4.5:1, the large italic "I keep." at least 3.5:1. */
-  --memories-sand: #e8ddcc;
+  /* Light mode colours. The terracottas are deep enough to read on the base and under every
+     photo glow: the small label and date lines at least 4.5:1, the large italic "I keep." at
+     least 3.5:1. */
   --memories-text: #3d2418;
   --memories-muted: rgb(61 36 24 / 74%);
   --memories-label: #87401f;
   --memories-accent: #a14f2b;
   --memories-line: rgb(61 36 24 / 16%);
   --memories-shadow: rgb(61 36 24 / 14%);
-  /* The glows: sand (#c9b08f) and pale amber (#e3d0b5) by default, at the same strengths as
-     the other sections' glows (40% and 35% in light mode). */
+  /* The sand glows: #c9b08f and pale amber #e3d0b5, at the same strengths as the other
+     sections' glows (40% and 35% in light mode). */
   --memories-glow-main: rgb(201 176 143 / 40%);
   --memories-glow-soft: rgb(227 208 181 / 35%);
   /* Glow size and side, as in "Section colours": a screen-wide ellipse, on the right (side B),
@@ -5585,8 +5570,6 @@ html.project-window-open {
   --glow-w: max(100vw, 30rem);
   --glow-h: max(100vh, 40rem);
   --glow-cx: 80vw;
-  /* The feathered top and bottom of the sand layer: as tall as the section's padding. */
-  --memories-feather: var(--home-section-space, 5rem);
   /* The size unit of the photo frames: each frame is --w by --h of these. It is 1rem up to
      a 1366px window and grows with wider windows (1.17vw), so the strip still runs past the
      edge on big monitors instead of all six photos fitting with nothing left to drag. */
@@ -5594,50 +5577,11 @@ html.project-window-open {
   position: relative;
   color: var(--memories-text);
   font-family: "DM Sans", var(--font-ui);
-  /* The soft fade between tints when another photo is looked at. */
-  transition: --memories-glow-main 0.8s ease, --memories-glow-soft 0.8s ease;
 }
 
-/* A photo is active: the glows take its tint. */
-.memories-section.is-tinted {
-  --memories-glow-main: var(--memories-tint);
-  --memories-glow-soft: color-mix(in srgb, var(--memories-tint) 80%, transparent);
-}
-
-/* Light mode: the sand paper. One layer with the sand colour and its own paper grain (SVG
-   noise, feTurbulence, blended with multiply at 18%, as before). It fades in and out over the
-   section's top and bottom padding with an eased curve, so it starts and ends with no edge.
-   z-index -1 puts it above the page grain and the neighbouring sections' glows (z-index -2),
-   so the sand stays clean, and below the content. */
-.memories-section::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-color: var(--memories-sand);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0 0 0 0 0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-  background-blend-mode: multiply;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    rgb(0 0 0 / 12%) calc(var(--memories-feather) * 0.3),
-    rgb(0 0 0 / 50%) calc(var(--memories-feather) * 0.6),
-    rgb(0 0 0 / 88%) calc(var(--memories-feather) * 0.85),
-    #000 var(--memories-feather),
-    #000 calc(100% - var(--memories-feather)),
-    rgb(0 0 0 / 88%) calc(100% - var(--memories-feather) * 0.85),
-    rgb(0 0 0 / 50%) calc(100% - var(--memories-feather) * 0.6),
-    rgb(0 0 0 / 12%) calc(100% - var(--memories-feather) * 0.3),
-    transparent 100%
-  );
-  content: "";
-  pointer-events: none;
-}
-
-/* The two glows: one radial-gradient(closest-side) each, the main one near the top reaching
-   up into the Lab, the lighter one near the bottom reaching down into Contact. They sit just
-   above the sand (z-index -1, later in the page), drift like the other sections' glows
-   (transform only) and fade to their tint when a photo is looked at. */
+/* The two sand glows: one radial-gradient(closest-side) each, the main one near the top reaching
+   up into the Lab, the lighter one near the bottom reaching down into Contact. Like the other
+   sections' glows they lie under the page grain (z-index -2) and drift (transform only). */
 .memories-glows {
   position: absolute;
   inset: 0;
@@ -5647,7 +5591,7 @@ html.project-window-open {
 .memories-glows::before,
 .memories-glows::after {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   left: calc(var(--glow-cx) - var(--glow-w) / 2);
   width: var(--glow-w);
   height: var(--glow-h);
@@ -5674,8 +5618,56 @@ html.project-window-open {
   --glow-cx: 20vw;
 }
 
-/* Dark mode: no sand layer, just the shared dark base with sand and amber glows (34% and 16%,
-   like the other sections), cream text and amber accents. Tints are toned down the same way. */
+/* ----- The photo glow ----- */
+/* Its colour is registered as a colour, so it can fade from one photo's colour to the next. */
+@property --memories-spot-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* A large soft glow (70% of the section wide, a little taller than the strip) in the colour of
+   the photo being looked at: the colour at 55% in light mode, fading to transparent at its
+   edge (closest-side), so it has no border anywhere. main.js places its centre behind that
+   photo (--spot-x, --spot-y); moving to another photo glides it there and blends its colour
+   (0.6s), and it fades in and out with is-tinted. It lies with the sand glows, under the grain
+   and the content. Transform and opacity only, so the glide stays smooth. */
+.memories-spot {
+  --spot-w: 70vw;
+  --spot-h: calc(var(--memory-unit) * 44);
+  --memories-spot-color: color-mix(in srgb, var(--memories-tint, transparent) 55%, transparent);
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  left: 0;
+  width: var(--spot-w);
+  height: var(--spot-h);
+  /* Full colour out to a third of the way, so the glow around the photo is clearly seen (its
+     centre is behind the photo), then a long soft fade to its edge. */
+  background: radial-gradient(closest-side, var(--memories-spot-color), var(--memories-spot-color) 34%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(var(--spot-x, 50vw) - var(--spot-w) / 2), calc(var(--spot-y, 50%) - var(--spot-h) / 2));
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease,
+    --memories-spot-color 0.6s ease;
+  will-change: transform, opacity;
+}
+
+.memories-section.is-tinted .memories-spot {
+  opacity: 1;
+}
+
+/* The first photo after a pause: the glow appears where it belongs instead of sliding in from
+   its last place (main.js sets data-spot-still for two frames). */
+.memories-section[data-spot-still] .memories-spot {
+  transition: opacity 0.6s ease;
+}
+
+/* Dark mode: the shared dark base with the sand glows at 34% and 16% (like the other sections),
+   cream text and amber accents. The photo glow uses a deeper version of the photo's colour at
+   about 40%, so the cream text stays readable over it. */
 :root[data-theme="dark"] .memories-section {
   --memories-text: #f5e4d0;
   --memories-muted: rgb(245 228 208 / 76%);
@@ -5687,13 +5679,8 @@ html.project-window-open {
   --memories-glow-soft: rgb(227 208 181 / 16%);
 }
 
-:root[data-theme="dark"] .memories-section.is-tinted {
-  --memories-glow-main: color-mix(in srgb, var(--memories-tint) 34%, transparent);
-  --memories-glow-soft: color-mix(in srgb, var(--memories-tint) 18%, transparent);
-}
-
-:root[data-theme="dark"] .memories-section::before {
-  display: none;
+:root[data-theme="dark"] .memories-spot {
+  --memories-spot-color: color-mix(in srgb, color-mix(in srgb, var(--memories-tint, transparent) 85%, #0c0d12) 40%, transparent);
 }
 
 .memories-inner {
@@ -5811,7 +5798,19 @@ html.project-window-open {
   overflow: hidden;
   border-radius: 18px;
   box-shadow: 0 0.6rem 1.6rem var(--memories-shadow);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease, opacity 0.45s ease;
+}
+
+/* While a photo is being looked at (hovered, focused, or nearest the centre on touch screens),
+   it lifts a little more than a plain hover and the others dim slightly, so the focus is
+   obvious. main.js marks that photo with is-active. */
+.memories-section.is-tinted .memory:not(.is-active) .memory-photo {
+  opacity: 0.75;
+}
+
+.memories-section .memory.is-active .memory-figure .memory-photo {
+  box-shadow: 0 1.2rem 2.4rem var(--memories-shadow);
+  transform: translateY(-10px);
 }
 
 /* The placeholder and, later, the real photo fill the frame. object-fit: cover crops the photo
@@ -5989,12 +5988,12 @@ html.project-window-open {
   }
 }
 
-/* Reduced motion: the glows change colour at once and stand still, and photos do not lift.
-   (main.js also skips the momentum after a drag and scrolls focused photos into view without
-   gliding.) */
+/* Reduced motion: the glows stand still, the photo glow simply appears in place (no glide or
+   fade), and photos do not lift. (main.js also skips the momentum after a drag and scrolls
+   focused photos into view without gliding.) */
 @media (prefers-reduced-motion: reduce) {
-  .memories-section,
-  .memory-photo {
+  .memory-photo,
+  .memories-spot {
     transition: none;
   }
 
@@ -6004,7 +6003,8 @@ html.project-window-open {
   }
 
   .memory-figure:hover .memory-photo,
-  .memory-figure:focus-visible .memory-photo {
+  .memory-figure:focus-visible .memory-photo,
+  .memories-section .memory.is-active .memory-figure .memory-photo {
     transform: none;
   }
 }

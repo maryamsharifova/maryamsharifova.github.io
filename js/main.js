@@ -1765,8 +1765,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===== Memories photo strip (Home only) =====
   // The strip itself is a native sideways scroll area (see "Memories" in style.css), so a
   // trackpad and a touch swipe already work. This adds what the browser does not do:
-  //   - the section background takes the active photo's tint (data-color): the hovered or
-  //     focused photo, or on touch screens the photo nearest the centre while swiping;
+  //   - a big soft glow in the active photo's colour glides behind it (the hovered or focused
+  //     photo, or on touch screens the photo nearest the centre while swiping), the photo lifts
+  //     and the others dim; a real photo's colour is read from the image itself;
   //   - dragging with a mouse, with a little momentum after release (mouse only: touch keeps
   //     the browser's own swipe, so vertical page scrolling is never blocked);
   //   - the progress line under the strip;
@@ -1782,21 +1783,92 @@ document.addEventListener("DOMContentLoaded", () => {
     // Touch screens (no hover): the centre photo sets the tint, and there is no custom drag.
     const touchScreen = window.matchMedia("(hover: none), (pointer: coarse)");
 
-    // Each photo's tint also colours its placeholder gradient (style.css reads --memory-tint).
+    const spot = section.querySelector(".memories-spot");
+
+    // Each photo's colour: data-color in the HTML, or, once a real photo has loaded, the photo's
+    // own average colour (lightened a little, so it suits the light page; style.css deepens it
+    // for dark mode). It also colours the placeholder gradient (style.css reads --memory-tint).
+    const photoColor = (item) => item.dataset.photoColor || item.dataset.color;
+    const showColor = (item) => {
+      const color = photoColor(item);
+      if (color) item.style.setProperty("--memory-tint", color);
+    };
+
+    // The average colour of an image: drawn at 16x16 onto a canvas and averaged, then mixed 35%
+    // toward white. Reading the pixels throws when the browser treats the image as coming from
+    // another site (for example when the page is opened from file://); then data-color stays.
+    const readPhotoColor = (item, img) => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 16;
+        canvas.height = 16;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(img, 0, 0, 16, 16);
+        const pixels = context.getImageData(0, 0, 16, 16).data;
+        const sum = [0, 0, 0];
+        for (let index = 0; index < pixels.length; index += 4) {
+          sum[0] += pixels[index];
+          sum[1] += pixels[index + 1];
+          sum[2] += pixels[index + 2];
+        }
+        const count = pixels.length / 4;
+        const hex = sum
+          .map((total) => Math.round(total / count * 0.65 + 255 * 0.35))
+          .map((value) => value.toString(16).padStart(2, "0"))
+          .join("");
+        item.dataset.photoColor = `#${hex}`;
+        showColor(item);
+        if (item === tintedItem) section.style.setProperty("--memories-tint", photoColor(item));
+      } catch (error) {
+        // Keep data-color.
+      }
+    };
+
     items.forEach((item) => {
-      if (item.dataset.color) item.style.setProperty("--memory-tint", item.dataset.color);
+      showColor(item);
+      const img = item.querySelector(".memory-photo img");
+      if (!img) return;
+      if (img.complete && img.naturalWidth) readPhotoColor(item, img);
+      else img.addEventListener("load", () => readPhotoColor(item, img), { once: true });
     });
 
-    // Fade the background to this photo's tint, or back to the default with no photo.
-    // style.css does the 0.8s fade (none with reduced motion) and the deeper dark-mode mix.
+    // Put the photo glow's centre behind the active photo (horizontally) and the middle of the
+    // strip (vertically), in px within the section. Called again while the strip scrolls, so the
+    // glow follows the photo.
     let tintedItem = null;
+    const placeSpot = () => {
+      if (!tintedItem) return;
+      const sectionBox = section.getBoundingClientRect();
+      const photoBox = tintedItem.querySelector(".memory-photo").getBoundingClientRect();
+      const stripBox = strip.getBoundingClientRect();
+      section.style.setProperty("--spot-x", `${photoBox.left + photoBox.width / 2 - sectionBox.left}px`);
+      section.style.setProperty("--spot-y", `${stripBox.top + stripBox.height / 2 - sectionBox.top}px`);
+    };
+
+    // Make this photo the active one (or none): its colour and position go to the glow, it gets
+    // is-active (lift) and the section is-tinted (glow shown, other photos dimmed). style.css does
+    // the 0.6s glide and fade (none with reduced motion) and the deeper dark-mode colour.
     const setTint = (item) => {
       if (item === tintedItem) return;
+      const wasIdle = !tintedItem;
+      tintedItem?.classList.remove("is-active");
       tintedItem = item;
-      if (item?.dataset.color) {
-        section.style.setProperty("--memories-tint", item.dataset.color);
+      if (item && photoColor(item)) {
+        item.classList.add("is-active");
+        section.style.setProperty("--memories-tint", photoColor(item));
+        if (wasIdle && spot) {
+          // Coming from no photo: place the glow at once (it is fading in), then let it glide.
+          section.setAttribute("data-spot-still", "");
+          placeSpot();
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => section.removeAttribute("data-spot-still"));
+          });
+        } else {
+          placeSpot();
+        }
         section.classList.add("is-tinted");
       } else {
+        tintedItem = null;
         section.classList.remove("is-tinted");
       }
     };
@@ -1926,6 +1998,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const progress = maxScroll < 2 ? 1 : Math.min(1, Math.max(0, strip.scrollLeft / maxScroll));
       section.style.setProperty("--memories-progress", progress.toFixed(4));
       if (fromSwipe && touchScreen.matches) setTint(centreItem());
+      placeSpot();
     };
     strip.addEventListener("scroll", () => {
       if (!scrollFrame) scrollFrame = window.requestAnimationFrame(() => updateStrip(true));
