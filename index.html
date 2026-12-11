@@ -353,51 +353,6 @@
             </ul>
           </div>
         </section>
-
-        <!-- Portfolio terminal: main.js reads the typed command (or a chip's data-command) and prints
-             the answer in the output log. It is only a simulation; nothing runs on a real machine. -->
-        <section class="terminal-card" aria-labelledby="terminal-title" data-reveal>
-          <!-- Window bar with decorative dots (aria-hidden) and the terminal's title. -->
-          <div class="terminal-header">
-            <div class="terminal-window-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-            <h2 id="terminal-title">maryam@portfolio: ~</h2>
-            <span class="terminal-hint">try a command</span>
-          </div>
-          <!-- One chip for every command that "help" lists, then the "sudo" easter egg. "open" shows the six projects to pick from. -->
-          <div class="terminal-shortcuts" role="group" aria-label="Terminal commands">
-            <button class="terminal-command" type="button" data-command="help">help</button>
-            <button class="terminal-command" type="button" data-command="whoami">whoami</button>
-            <button class="terminal-command" type="button" data-command="skills">skills</button>
-            <button class="terminal-command" type="button" data-command="projects">projects</button>
-            <button class="terminal-command" type="button" data-command="open">open</button>
-            <button class="terminal-command" type="button" data-command="experience">experience</button>
-            <button class="terminal-command" type="button" data-command="education">education</button>
-            <button class="terminal-command" type="button" data-command="languages">languages</button>
-            <button class="terminal-command" type="button" data-command="contact">contact</button>
-            <button class="terminal-command" type="button" data-command="resume">resume</button>
-            <button class="terminal-command" type="button" data-command="lab">lab</button>
-            <button class="terminal-command" type="button" data-command="ls">ls</button>
-            <button class="terminal-command" type="button" data-command="cat about.txt">cat about.txt</button>
-            <button class="terminal-command" type="button" data-command="date">date</button>
-            <button class="terminal-command" type="button" data-command="clear">clear</button>
-            <!-- The easter egg: a playful red chip that runs "sudo", like typing it. -->
-            <button class="terminal-command terminal-command-sudo" type="button" data-command="sudo">sudo</button>
-          </div>
-          <!-- Output log: role="log" with aria-live makes screen readers read each new answer, and
-               tabindex="0" lets keyboard users focus it to scroll back through older output. -->
-          <div class="terminal-output" role="log" aria-live="polite" aria-relevant="additions text" tabindex="0">
-            <p class="terminal-welcome">Welcome to Maryam's portfolio terminal. Type <strong>help</strong> to explore.</p>
-          </div>
-          <!-- Command line. Pressing Enter submits the form, which main.js catches instead of reloading
-               the page. The prompt text is aria-hidden because the hidden label already names the input. -->
-          <form class="terminal-form" autocomplete="off">
-            <label class="sr-only" for="terminal-input">Enter a portfolio command</label>
-            <span aria-hidden="true">maryam@portfolio:~$</span>
-            <input id="terminal-input" name="command" type="text" spellcheck="false" autocapitalize="off" autocomplete="off">
-          </form>
-        </section>
       </section>
 
       <!-- ===== Projects: the same content as projects.html, so its styles and scripts apply unchanged. ===== -->

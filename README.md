@@ -9,12 +9,12 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 - I wrote the code with AI coding agents. I started with GitHub Copilot in VS Code, then moved to Cursor, and then to Claude Code after I ran out of requests on the first two. The chat exports from all three are submitted with the project.
 - I planned the design ideas and prompts with Claude.
 - The balcony photo on the Home page was generated with Gemini.
-- The fonts come from Google Fonts: **Allura** for the handwritten signature in the Home intro, **Cormorant Garamond** (italic) for the intro subtitle that types out under it, **Fraunces** for headings, **Source Serif 4** for body text, **Inter** for small interface text (navigation, buttons, tags and counters) and **JetBrains Mono** for labels, code and the terminals.
+- The fonts come from Google Fonts: **Allura** for the handwritten signature in the Home intro, **Cormorant Garamond** (italic) for the intro subtitle that types out under it, **Fraunces** for headings, **Source Serif 4** for body text, **Inter** for small interface text (navigation, buttons, tags and counters) and **JetBrains Mono** for labels and code.
 
 ## Pages
 
 - **Home** (`index.html`): one long page that opens on a "living photo" of a balcony at night in Baku, with a closed laptop on the table. My name, "Maryam Sharifova", is drawn as a handwritten signature: its outline draws itself from left to right, a white-to-pale-blue "Moonlight" gradient fills it in with a soft blue glow, and then a line in an elegant italic types out a few short phrases ("I find security flaws before attackers do", "I test products like an attacker", "I build local AI tools"). Two small captions sit in the bottom corners (on wider screens), and a soft vignette frames the scene. The photo has twinkling stars, city lights, glints on the bay, glowing lamps and candles, a faint warm glow on the table, the Flame Towers' gentle LED flames and steam from a coffee cup. As you scroll, the laptop lid opens, the keys type "MARYAM", the camera moves in, and the view dives into the screen until the portfolio hero fills the window: my name, a short intro and a photo of me at the Bir ecosystem office in Baku, shown as a large card with rounded corners (on phones it is smaller and sits above the text). Below the hero come the same sections as the separate pages: About, Projects, Resume, Security lab and Contact.
-- **About** (`about.html`): a short biography, my skills, and a small terminal that runs only in the browser and answers a fixed set of commands (`help`, `whoami`, `skills`, `projects`, `open`, `contact`, `lab` and more).
+- **About** (`about.html`): a short biography and my skills.
 - **Projects** (`projects.html`): six projects, each on its own card with a photo or screenshot (or a small live visual when there is no photo). On a wide screen the cards pin in place and slide sideways as you scroll. Clicking a card opens a macOS-style window with more details. The logic gates window also has a small demo: a "Press the button" control switches between two Tinkercad pictures of our NOT gate. You can link to a single project with `#p1` to `#p6`. The projects are in this order:
   1. Plant-health computer vision research, for an agritech app (`#p1`)
   2. Speech-to-text API for Azerbaijani (`#p2`)
@@ -32,7 +32,7 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 - **Footer** on every page with the copyright line, my GitHub profile and a link to this site's code.
 - **Responsive layouts** for phones, tablets and desktops, in portrait and landscape. On small or short screens the project cards stack instead of sliding sideways.
 - **Reduced motion.** If the visitor's system asks for less motion, the animations stop or jump straight to their end, and the project cards simply stack.
-- **Keyboard and screen-reader support.** Everything can be reached with the keyboard and has a visible focus outline. Project cards open with Enter, and the project window closes with Escape. In the terminal, the Up and Down arrows recall earlier commands. The navigation marks the current page or section, and screen readers announce new terminal output and the Security lab results.
+- **Keyboard and screen-reader support.** Everything can be reached with the keyboard and has a visible focus outline. Project cards open with Enter, and the project window closes with Escape. The navigation marks the current page or section, and screen readers announce the Security lab results.
 - On desktop with a mouse, there is a custom cursor and some buttons that pull slightly toward the pointer.
 
 ## Folder structure
@@ -43,14 +43,14 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 ├── .gitignore             # Keeps editor settings (.vscode/) out of the repository
 ├── README.md              # This file
 ├── index.html             # Home: laptop intro, hero and every section on one page
-├── about.html             # About: biography, skills and the terminal
+├── about.html             # About: biography and skills
 ├── projects.html          # Projects: six project cards and the project window
 ├── resume.html            # Resume: player card, timeline, certifications and the Security lab
 ├── contact.html           # Contact: contact cards and the closing laptop
 ├── css/
 │   └── style.css          # All styles: layout, light and dark themes, responsive rules
 ├── js/
-│   └── main.js            # All behaviour: theme, navigation, intro, projects, terminal, timeline, lab
+│   └── main.js            # All behaviour: theme, navigation, intro, projects, timeline, lab
 ├── assets/
 │   └── Maryam_Sharifova_CV.pdf  # My PDF resume
 └── images/

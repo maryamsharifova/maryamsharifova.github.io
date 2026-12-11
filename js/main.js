@@ -17,11 +17,10 @@
 //   8. Project windows: the macOS-style dialog with each project's details and #p1-#p6 links.
 //   9. Custom cursor and magnetic buttons (desktop only).
 //  10. Hero particles.
-//  11. About terminal: a small fake shell with a fixed set of commands.
-//  12. Resume quest timeline: a line that grows as the visitor scrolls.
-//  13. Closing laptop at the end of Contact: the lid shuts as the page ends.
-//  14. Security lab: the "Phishing or legit?" email game.
-//  15. Home laptop intro (only on index.html):
+//  11. Resume quest timeline: a line that grows as the visitor scrolls.
+//  12. Closing laptop at the end of Contact: the lid shuts as the page ends.
+//  13. Security lab: the "Phishing or legit?" email game.
+//  14. Home laptop intro (only on index.html):
 //      a. constants for the balcony photo, perspective, laptop poses and timeline,
 //      b. the homepage copy on the screen and the dive into the hero (updateHeroScene),
 //      c. the typewriter line and the signature greeting,
@@ -417,10 +416,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Opens project 1-6 in its window on this page, or is null when the page has no project
-  // cards (about.html). Set below; the About terminal uses it.
-  let openProjectByNumber = null;
-
   // ===== Projects page: sideways track, demos and project windows =====
   // Build small project demos and wire the case-study detail windows.
   // Runs on projects.html and on Home (both have .projects-page).
@@ -521,8 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", updateHorizontalTrack);
     reducedMotion.addEventListener?.("change", updateHorizontalTrack);
 
-    // Re-measure when the page's height changes (late fonts, project photos, or the
-    // About terminal's content on the Home page). One update per frame is enough.
+    // Re-measure when the page's height changes (late fonts or project photos). One update per frame is enough.
     if ("ResizeObserver" in window) {
       let pageResizeFrame = 0;
       new ResizeObserver(() => {
@@ -974,7 +968,7 @@ document.addEventListener("DOMContentLoaded", () => {
         openProjectWindow(card);
       };
 
-      // A project number from the URL (projects.html#p3, as the About terminal links to it).
+      // A project number from the URL (for example projects.html#p3).
       const requestedProject = document.getElementById(window.location.hash.slice(1));
       if (requestedProject?.matches(".project-card")) {
         // Wait for the fonts, since they change the cards' widths and so the track's distance.
@@ -987,21 +981,11 @@ document.addEventListener("DOMContentLoaded", () => {
         else window.addEventListener("load", showOnce, { once: true });
       }
 
-      // A #p1-#p6 link inside this page (for example in the terminal on Home).
+      // A #p1-#p6 link inside this page (for example #p3).
       window.addEventListener("hashchange", () => {
         const card = document.getElementById(window.location.hash.slice(1));
         if (card?.matches(".project-card")) showRequestedProject(card);
       });
-
-      // The About terminal on Home opens projects here, in place, instead of going to
-      // projects.html, so the visitor stays on the long page where they were reading.
-      // Takes a number 1-6; returns true if a window opened, false if there is no such card.
-      openProjectByNumber = (number) => {
-        const card = cards[number - 1];
-        if (!card) return false;
-        openProjectWindow(card);
-        return true;
-      };
     }
   };
 
@@ -1234,267 +1218,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
-
-  // ===== About terminal =====
-  // Run a small fixed command set; terminal input is displayed, never executed.
-  // Everything is written with textContent, so typed text can never be turned into HTML.
-  const initializeAboutTerminal = () => {
-    const terminal = document.querySelector(".terminal-card");
-    if (!terminal) return;
-
-    const output = terminal.querySelector(".terminal-output");
-    const form = terminal.querySelector(".terminal-form");
-    const input = terminal.querySelector("#terminal-input");
-    // Commands entered so far, and where the Up/Down keys currently are in that list.
-    // (This local `history` hides window.history, which this function does not need.)
-    const history = [];
-    let historyIndex = 0;
-    // In the same order as the project cards, so "open N" opens card N (#pN).
-    const projectNames = [
-      "Plant-health computer vision research",
-      "Speech-to-text API for Azerbaijani",
-      "Running an LLM locally",
-      "Logic gates",
-      "Hour of AI",
-      "Line-following robot with LEGO EV3",
-    ];
-    const whoAmI = "Maryam Sharifova | Computer Engineering student at ADA University and Product Security Intern in the Information Security Department at Bir ecosystem, Baku.";
-
-    // Add one line of text to the output (className picks the style: reply or echoed
-    // command) and scroll the output box to show it.
-    const writeLine = (text, className = "terminal-system-line") => {
-      const line = document.createElement("p");
-      line.className = className;
-      line.textContent = text;
-      output.append(line);
-      output.scrollTop = output.scrollHeight;
-    };
-
-    // Add a line holding a link. External links open in a new tab with rel="noopener", so
-    // the new page cannot control this one through window.opener.
-    const writeLink = (label, href, newTab = false) => {
-      const line = document.createElement("p");
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = label;
-      if (newTab) {
-        link.target = "_blank";
-        link.rel = "noopener";
-      }
-      line.append(link);
-      output.append(line);
-      output.scrollTop = output.scrollHeight;
-    };
-
-    // Open project 1-6. Where the page has the project cards (the long Home page) its window
-    // opens right here, over the terminal, and closing it leaves the visitor where they were.
-    // On about.html the project opens on projects.html instead.
-    const openProject = (number) => {
-      if (openProjectByNumber?.(number)) return;
-      window.location.href = `projects.html#p${number}`;
-    };
-
-    // A project as a clickable line in the output. It keeps a real link (so it can still be
-    // opened in a new tab), but a normal click opens it exactly like typing "open 1" to "open 6".
-    const writeProjectLink = (label, number) => {
-      writeLink(label, `projects.html#p${number}`);
-      output.lastElementChild.querySelector("a").addEventListener("click", (event) => {
-        // Ctrl/Cmd/Shift-clicks and middle clicks keep the browser's normal link behaviour.
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
-        event.preventDefault();
-        openProject(number);
-      });
-    };
-
-    // Each project as a clickable line. A click opens it exactly like typing "open 1" to "open 6".
-    const listProjectsToOpen = () => {
-      projectNames.forEach((name, index) => {
-        writeProjectLink(`open ${index + 1} · ${name}`, index + 1);
-      });
-    };
-
-    // ----- The "sudo" easter egg -----
-    // True while the sudo sequence is still printing. runCommand ignores new commands until it
-    // ends, so the sequence's lines never mix with another command's reply.
-    let sudoRunning = false;
-    // A promise that resolves after `ms` milliseconds, so the sequence can pause with await.
-    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
-
-    // Pretend to ask for a password, sound the alarm, then refuse. Every line goes into the
-    // output, which is a role="log" live region, so screen readers announce each new line.
-    const runSudo = async () => {
-      // A new random four-digit incident number (1000-9999) every time.
-      const incidentNumber = 1000 + Math.floor(Math.random() * 9000);
-      const replies = [
-        "Permission denied.",
-        "This attempt has been logged by the SOC.",
-        `Incident #${incidentNumber} created · assigned to: Maryam`,
-        "Nice try. 🙂",
-      ];
-
-      // The password prompt. The asterisks go in an aria-hidden span, so screen readers read
-      // the prompt once instead of announcing every single asterisk as it is typed.
-      writeLine("[sudo] password for visitor: ");
-      const asterisks = document.createElement("span");
-      asterisks.setAttribute("aria-hidden", "true");
-      output.lastElementChild.append(asterisks);
-
-      // Reduced motion: no typing, flash or shake. Print everything straight away.
-      if (reducedMotion.matches) {
-        asterisks.textContent = "********";
-        replies.forEach((reply) => writeLine(reply));
-        return;
-      }
-
-      sudoRunning = true;
-      try {
-        // Type eight asterisks one by one, as if a password is being entered.
-        for (let count = 0; count < 8; count += 1) {
-          await wait(110);
-          asterisks.textContent += "*";
-          output.scrollTop = output.scrollHeight;
-        }
-        await wait(350);
-
-        // The alarm: is-alarmed plays the red flash and the short shake (see style.css) on the
-        // terminal only. Removing the class and reading offsetWidth first restarts the
-        // animation, even if the class was somehow still there.
-        terminal.classList.remove("is-alarmed");
-        void terminal.offsetWidth;
-        terminal.classList.add("is-alarmed");
-        await wait(450);
-
-        // The verdict, one line at a time with a short pause between lines.
-        for (const [index, reply] of replies.entries()) {
-          if (index > 0) await wait(450);
-          writeLine(reply);
-        }
-      } finally {
-        // Always unlock the terminal and drop the alarm class, so the next sudo can play again.
-        terminal.classList.remove("is-alarmed");
-        sudoRunning = false;
-      }
-    };
-
-    // Handle one command typed (or sent by a chip button): echo it with a prompt, remember it
-    // for the Up/Down keys, then print the matching reply. Unknown commands get a hint.
-    const runCommand = (rawCommand) => {
-      // While the sudo sequence is printing, ignore new commands (typed text stays in the
-      // input, so the visitor can press Enter again once it is done).
-      if (sudoRunning) return;
-      const commandText = rawCommand.trim();
-      // Ignore empty input, like a real shell.
-      if (!commandText) return;
-
-      writeLine(`maryam@portfolio:~$ ${commandText}`, "terminal-command-line");
-      history.push(commandText);
-      historyIndex = history.length;
-      input.value = "";
-
-      // Commands are matched case-insensitively. "clear" empties the output and prints nothing.
-      const command = commandText.toLowerCase();
-      if (command === "clear") {
-        output.replaceChildren();
-        return;
-      }
-      if (command === "help") {
-        writeLine("Commands: help, whoami, skills, projects, open 1-6, experience, education, languages, contact, resume, lab, ls, cat about.txt, date, clear");
-      } else if (command === "whoami" || command === "cat about.txt") {
-        writeLine(whoAmI);
-      } else if (command === "skills") {
-        writeLine("SECURITY\n  SIEM log analysis, DLP monitoring, insider-risk awareness, network monitoring\nAI\n  Local LLM deployment (Qwen 2.5 3B in LM Studio), RAG, MCP, speech-to-text, computer vision\nCODE\n  HTML & CSS (proficient), Flutter (intermediate), SQL (intermediate), Python (beginner), JavaScript (beginner), REST APIs\nTOOLS\n  Burp Suite, Wireshark, Kali Linux, Hugging Face, FFmpeg, FortiAnalyzer, Palo Alto, LibreNMS, Git");
-      } else if (command === "projects") {
-        projectNames.forEach((name, index) => {
-          writeProjectLink(`${index + 1}. ${name} · open ${index + 1}`, index + 1);
-        });
-      } else if (command === "open") {
-        // The "open" chip (or a bare "open"): list the six projects as clickable lines.
-        writeLine("Pick a project to open:");
-        listProjectsToOpen();
-      } else if (/^open\s+1\s*[-–…]\s*6$/.test(command)) {
-        // Someone typed the "open 1-6" from the help text literally: explain it kindly.
-        writeLine("Try open 1, open 2 … open 6, or pick one below:");
-        listProjectsToOpen();
-      } else if (/^open\s+\d+$/i.test(commandText)) {
-        // "open N": open project N if it exists, otherwise explain the valid range.
-        const projectNumber = Number.parseInt(commandText.split(/\s+/)[1], 10);
-        if (projectNumber >= 1 && projectNumber <= projectNames.length) {
-          openProject(projectNumber);
-        } else {
-          writeLine("Usage: open 1 through open 6");
-        }
-      } else if (command === "experience") {
-        // Newest first: the current job at Bir ecosystem, then the finished RAM Holding internship.
-        writeLine("Product Security Intern · Bir ecosystem · Information Security Department · Baku · November 2026–Present\nRun penetration tests on company products, using Burp Suite to test web traffic.\n\nAI and Cybersecurity Intern · RAM Holding · Baku · July 2026–November 2026\nTriaged DLP alerts, investigated insider-risk cases, pivoted SIEM events into FortiAnalyzer and Palo Alto logs, and monitored network health in LibreNMS.");
-      } else if (command === "education") {
-        writeLine("BSc Computer Engineering · ADA University · Baku, Azerbaijan · Expected 2030");
-      } else if (command === "languages") {
-        writeLine("Azerbaijani — Native\nEnglish — Fluent\nTurkish — Fluent\nRussian — Upper-Intermediate\nIELTS 7.5 · SAT 1510");
-      } else if (command === "contact") {
-        writeLink("LinkedIn: linkedin.com/in/maryam-sharifova", "https://www.linkedin.com/in/maryam-sharifova/");
-        writeLink("GitHub: github.com/maryamsharifova", "https://github.com/maryamsharifova");
-      } else if (command === "resume") {
-        writeLink("Open Maryam Sharifova's CV (PDF)", "assets/Maryam_Sharifova_CV.pdf", true);
-      } else if (command === "lab") {
-        // The Security lab game: a section on the long Home page (where the link scrolls there
-        // smoothly), and at the end of resume.html on the separate pages.
-        const labHref = document.getElementById("lab") ? "#lab" : "resume.html#lab";
-        writeLink("Security lab · play Phishing or legit?", labHref);
-      } else if (command === "ls") {
-        writeLine("about.txt projects/ assets/Maryam_Sharifova_CV.pdf contact.md");
-      } else if (command === "date") {
-        writeLine(new Date().toLocaleString());
-      } else if (command === "sudo" || command.startsWith("sudo ")) {
-        // A joke for visitors who try to get admin rights: "sudo", "sudo su", "sudo rm -rf /"...
-        // all run the same dramatic sequence (runSudo above).
-        runSudo();
-      } else {
-        writeLine(`command not found: ${commandText} · type help`);
-      }
-    };
-
-    // Buttons run the same commands as the keyboard input.
-    // On touch screens (pointer: coarse) a chip must not open the keyboard or move the page,
-    // so the input is only focused for desktop pointers, where typing straight on is handy.
-    const coarsePointer = window.matchMedia("(pointer: coarse)");
-    terminal.querySelectorAll(".terminal-command").forEach((button) => {
-      // A tap fires a compatibility mousedown that would move focus onto the chip. Cancelling it
-      // keeps focus where it was; keyboard users can still Tab to the chips and press them.
-      button.addEventListener("mousedown", (event) => {
-        if (coarsePointer.matches) event.preventDefault();
-      });
-      button.addEventListener("click", () => {
-        // runCommand writes the new lines and scrolls only the output box to show them.
-        runCommand(button.dataset.command);
-        if (!coarsePointer.matches) {
-          // preventScroll keeps the page itself still while the cursor moves to the input.
-          input.focus({ preventScroll: true });
-        }
-      });
-    });
-
-    // Pressing Enter submits the form; preventDefault stops the page from reloading.
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      runCommand(input.value);
-    });
-
-    // Up and Down move through commands the visitor already entered. Going past the newest
-    // command (index = history.length) gives an empty input again.
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowUp" && history.length > 0) {
-        event.preventDefault();
-        historyIndex = Math.max(0, historyIndex - 1);
-        input.value = history[historyIndex];
-      } else if (event.key === "ArrowDown" && history.length > 0) {
-        event.preventDefault();
-        historyIndex = Math.min(history.length, historyIndex + 1);
-        input.value = history[historyIndex] || "";
-      }
-    });
-  };
-
-  initializeAboutTerminal();
 
   // ===== Resume quest timeline =====
   // Grow the mission line with the same 10% glide the laptop intro uses, lighting each

@@ -31,7 +31,7 @@
    11. Page headings, shared footer and keyboard focus ring
    12. Intro: responsive rules and reduced motion
    13. Part 2: scroll reveals, spotlight cards, page rail, toasts, custom cursor, hero effects
-   14. Part 3: About page and the interactive terminal
+   14. Part 3: About page
    15. Part 4: project cards and their animated demos
    16. Resume (player card, missions, certificates) and Contact
    17. Closing laptop at the end of Contact, then the Resume and Contact phone rules
@@ -197,7 +197,7 @@
      - body: Source Serif 4, for paragraphs and longer text
      - ui: Inter, for small interface text where serifs would look cramped (navigation,
        buttons, chips and tags, counters, small captions) and for the "MS" lid logo
-     - label: JetBrains Mono, for labels, eyebrows, section numbers, code and the terminals
+     - label: JetBrains Mono, for labels, eyebrows, section numbers, and code
      Georgia and system-ui are fallbacks while the web fonts load. */
   --font-heading: "Fraunces", Georgia, serif;
   --font-body: "Source Serif 4", Georgia, serif;
@@ -2794,6 +2794,9 @@ b {
 }
 
 .about-copy {
+  /* The bio is the whole section now, so cap its width for comfortable line lengths
+     (about 70 characters) instead of letting it stretch across wide screens. */
+  max-width: 46rem;
   color: var(--color-text-muted);
   font-size: clamp(1rem, 1.35vw, 1.08rem);
 }
@@ -2836,231 +2839,8 @@ b {
   transform: translateY(-3px);
 }
 
-/* ===== Part 3: dark interactive portfolio terminal ===== */
-/* The terminal stays dark in both themes, like a real one, so its colours are fixed values
-   instead of theme variables. */
-.terminal-card {
-  margin-top: clamp(3rem, 8vw, 6rem);
-  overflow: hidden;
-  border: 1px solid #30383c;
-  border-radius: 1rem;
-  background: #101214;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 24%);
-  color: #e6eff1;
-}
-
-.terminal-header {
-  min-height: 3.6rem;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.8rem 1rem;
-  border-bottom: 1px solid #293034;
-}
-
-/* The three window buttons: close, minimise and zoom. */
-.terminal-window-dots {
-  display: flex;
-  gap: 0.38rem;
-}
-
-.terminal-window-dots span {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-}
-
-.terminal-window-dots span:nth-child(1) { background: #ff6258; }
-.terminal-window-dots span:nth-child(2) { background: #ffbd4a; }
-.terminal-window-dots span:nth-child(3) { background: #35c96f; }
-
-.terminal-header h2 {
-  margin: 0;
-  font-family: var(--font-label);
-  font-size: 0.82rem;
-  font-weight: 500;
-}
-
-.terminal-hint {
-  margin-left: auto;
-  color: #6fd0ea;
-  font-family: var(--font-label);
-  font-size: 0.68rem;
-}
-
-.terminal-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid #293034;
-}
-
-.terminal-command {
-  padding: 0.32rem 0.58rem;
-  border: 1px solid #344247;
-  border-radius: 0.4rem;
-  background: #171d20;
-  color: #a9e5f1;
-  cursor: pointer;
-  font-family: var(--font-label);
-  font-size: 0.7rem;
-  /* Keep multi-word commands such as "cat about.txt" on one line; whole chips wrap instead. */
-  white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
-}
-
-.terminal-command:hover,
-.terminal-command:focus-visible {
-  border-color: #0889b0;
-  background: #1b2a2f;
-  transform: translateY(-2px);
-}
-
-/* The "sudo" easter-egg chip: same size and shape as the others, but with a soft red border
-   and text so it reads as the playful one. The terminal is dark in both themes, so these fixed
-   colours stay readable in light and dark mode. */
-.terminal-command-sudo {
-  border-color: #6b3237;
-  background: #1d1517;
-  color: #ff9a9a;
-}
-
-.terminal-command-sudo:hover,
-.terminal-command-sudo:focus-visible {
-  border-color: #e0565f;
-  background: #2a1a1d;
-}
-
-/* The sudo alarm. main.js adds is-alarmed to the terminal for one flash and shake, then
-   removes it. position: relative lets the flash layer (::after) cover just the terminal. */
-.terminal-card {
-  position: relative;
-}
-
-/* A soft red layer over the whole terminal. It is invisible until the alarm fades it in and
-   out once, and pointer-events: none keeps every chip, link and the input clickable. */
-.terminal-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgb(255 70 80 / 22%);
-  box-shadow: inset 0 0 0 2px rgb(255 98 106 / 70%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.terminal-card.is-alarmed::after {
-  animation: terminal-flash 650ms ease-out;
-}
-
-/* The shake moves the separate `translate` property, so it never clashes with the
-   `transform` that the scroll reveal uses on the same card. */
-.terminal-card.is-alarmed {
-  animation: terminal-shake 420ms ease-in-out;
-}
-
-@keyframes terminal-flash {
-  0% { opacity: 0; }
-  20% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes terminal-shake {
-  0%, 100% { translate: 0; }
-  15% { translate: -6px 0; }
-  30% { translate: 5px 0; }
-  45% { translate: -4px 0; }
-  60% { translate: 3px 0; }
-  75% { translate: -2px 0; }
-}
-
-.terminal-output {
-  /* 300px on most screens. On short screens it takes what is left of the window after the
-     terminal's header, command chips, input line and the nav (about 16rem), but never less
-     than 8.5rem, so the whole terminal fits on one screen. */
-  height: clamp(8.5rem, 100svh - 16rem, 300px);
-  overflow: auto;
-  padding: 1rem;
-  background: #0a0d0e;
-  color: #c9d6d9;
-  font-family: var(--font-label);
-  font-size: 0.78rem;
-  line-height: 1.65;
-  scrollbar-color: #36545b #0a0d0e;
-}
-
-.terminal-output p {
-  margin: 0 0 0.55rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.terminal-welcome,
-.terminal-system-line {
-  color: #8fabb0;
-}
-
-.terminal-command-line {
-  color: #6fd0ea;
-}
-
-.terminal-output a {
-  color: #72d9f2;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.terminal-output a:hover {
-  color: #b7f0ff;
-}
-
-.terminal-form {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 3.2rem;
-  padding: 0.65rem 1rem;
-  border-top: 1px solid #293034;
-  color: #6fd0ea;
-  font-family: var(--font-label);
-  font-size: 0.76rem;
-}
-
-.terminal-form input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #e6eff1;
-  font: inherit;
-}
-
-.terminal-form:focus-within {
-  box-shadow: inset 0 0 0 1px rgb(8 137 176 / 38%);
-}
-
-/* Touch screens. iOS zooms the whole page into any input whose text is smaller than 16px,
-   so the input gets exactly 16px. The prompt keeps its smaller size and sits on the same
-   text baseline, so the two still read as one line. Chips skip the double-tap zoom delay. */
-@media (pointer: coarse) {
-  .terminal-form {
-    align-items: baseline;
-  }
-
-  .terminal-form input {
-    font-size: 16px;
-  }
-
-  .terminal-command {
-    touch-action: manipulation;
-  }
-}
-
 /* ===== Screen-reader-only text ===== */
-/* Hidden on screen but still read by screen readers (for example the terminal input's
+/* Hidden on screen but still read by screen readers (for example the logic-gate picker's
    label). */
 .sr-only {
   position: absolute;
@@ -3072,7 +2852,7 @@ b {
   clip-path: inset(50%);
 }
 
-/* Phones (up to 760px wide): less padding and smaller terminal text. */
+/* Phones (up to 760px wide): less padding around the About page. */
 @media (max-width: 760px) {
   .about-page {
     /* Clear the floating navigation pill on a phone. */
@@ -3083,43 +2863,12 @@ b {
   .about-overview {
     gap: 1.5rem;
   }
-
-  .terminal-header {
-    gap: 0.55rem;
-    padding-inline: 0.75rem;
-  }
-
-  .terminal-header h2 {
-    font-size: 0.68rem;
-  }
-
-  .terminal-hint {
-    font-size: 0.58rem;
-  }
-
-  .terminal-output {
-    padding: 0.8rem;
-    font-size: 0.7rem;
-  }
-
-  .terminal-form {
-    gap: 0.4rem;
-    padding-inline: 0.75rem;
-    font-size: 0.66rem;
-  }
 }
 
-/* Reduced motion: no hover lift on skills and terminal commands, and no sudo flash or shake
-   (main.js also skips the alarm; this is a second guard). */
+/* Reduced motion: no hover lift on skills. */
 @media (prefers-reduced-motion: reduce) {
-  .skill-list li,
-  .terminal-command {
+  .skill-list li {
     transition: none;
-  }
-
-  .terminal-card.is-alarmed,
-  .terminal-card.is-alarmed::after {
-    animation: none;
   }
 }
 
@@ -5727,21 +5476,6 @@ html.project-window-open {
   /* One scroll area (the whole content) is easier on a small screen than two nested ones. */
   .project-window-details {
     overflow: visible;
-  }
-
-  /* A slimmer terminal header and chip row leave more of the screen for the output. */
-  .terminal-header {
-    min-height: 2.6rem;
-    padding-block: 0.45rem;
-  }
-
-  .terminal-shortcuts {
-    gap: 0.35rem;
-    padding-block: 0.55rem;
-  }
-
-  .terminal-form {
-    min-height: 2.6rem;
   }
 
   /* Less empty room below the closing laptop, so at the page end the closed lid sits below
