@@ -1135,13 +1135,23 @@ document.addEventListener("DOMContentLoaded", () => {
       animationId = 0;
     };
 
-    // One frame: move every dot, draw the lines between close dots and to the pointer, then
-    // ask for the next frame. It stops by itself when the hero is hidden or motion is reduced.
+    // While the Home intro plays (is-intro on <html>, set by the intro code), the dots stand
+    // still: one frame is drawn where they are, so they are there as the hero grows out of the
+    // laptop, and they start drifting again from the same places once the dive has landed.
+    const introPlaying = () => document.documentElement.classList.contains("is-intro");
+    let stillFrameDrawn = false;
+
+    // One frame: move every dot (unless `still`), draw the lines between close dots and to the
+    // pointer, then ask for the next frame. It stops by itself when the hero is hidden or motion
+    // is reduced, and draws a single still frame during the intro.
     const drawParticles = () => {
       animationId = 0;
       if (!heroIsVisible || reducedMotion.matches || document.hidden) {
         return;
       }
+      const still = introPlaying();
+      if (still && stillFrameDrawn) return;
+      stillFrameDrawn = still;
 
       // Read the colour from CSS every frame, so it follows the light/dark theme.
       const color = getComputedStyle(particleHero).getPropertyValue("--particle-color").trim();
@@ -1156,10 +1166,12 @@ document.addEventListener("DOMContentLoaded", () => {
           dot.vx += (dx / cursorDistance) * 0.004;
           dot.vy += (dy / cursorDistance) * 0.004;
         }
-        dot.vx *= 0.995;
-        dot.vy *= 0.995;
-        dot.x += dot.vx;
-        dot.y += dot.vy;
+        if (!still) {
+          dot.vx *= 0.995;
+          dot.vy *= 0.995;
+          dot.x += dot.vx;
+          dot.y += dot.vy;
+        }
         if (dot.x < 0) dot.x = canvasWidth;
         if (dot.x > canvasWidth) dot.x = 0;
         if (dot.y < 0) dot.y = canvasHeight;
@@ -1197,7 +1209,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
       context.globalAlpha = 1;
-      animationId = window.requestAnimationFrame(drawParticles);
+      if (!still) animationId = window.requestAnimationFrame(drawParticles);
     };
 
     // Start the loop only when it is allowed to run and is not already running.
@@ -1216,7 +1228,18 @@ document.addEventListener("DOMContentLoaded", () => {
         else stopParticles();
       });
       visibilityObserver.observe(particleHero);
-      window.addEventListener("resize", resizeCanvas);
+      // A resize clears the canvas and makes new dots, so the still frame is drawn again.
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        stillFrameDrawn = false;
+        startParticles();
+      });
+      // Start drifting again when the intro ends, draw the still frame when it starts, and
+      // redraw it in the new colour when the theme changes during the intro.
+      new MutationObserver(() => {
+        stillFrameDrawn = false;
+        startParticles();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) stopParticles();
         else startParticles();
@@ -2302,11 +2325,18 @@ document.addEventListener("DOMContentLoaded", () => {
   // through --hero-page-height, so the page below starts after it during the intro too.
   let heroPageWidth = 0;
   let heroPageHeight = 0;
+  // The hero section's top on the page (document pixels); the intro ends when it reaches the top.
+  let heroSectionTop = 0;
+  // The homepage layer's box during the dive (see applyFrameBox): null while it is not set up,
+  // and the clip value it was last given. Declared here because measureHeroPage resets it.
+  let frameBox = null;
   const realHero = heroCanvas;
   // Read the hero's width, height and left edge, keep them for the dive, and pass them to CSS
   // as custom properties on <html> so both homepage layers are laid out at that size.
   const measureHeroPage = () => {
     const box = heroSection.getBoundingClientRect();
+    heroSectionTop = box.top + window.scrollY;
+    frameBox = null;
     heroPageWidth = box.width;
     heroPageHeight = realHero.offsetHeight;
     const root = document.documentElement.style;
@@ -2350,6 +2380,43 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.classList.toggle("is-intro", running);
   };
 
+  // The two camera notches: the one on the glass and the copy on the homepage layer.
+  const glassNotch = screenDisplay.querySelector(".screen-notch");
+  const heroNotch = heroFrame.querySelector(".hero-frame-notch");
+  let notchOpacity = -1;
+  const setNotchOpacity = (value) => {
+    if (value === notchOpacity) return;
+    notchOpacity = value;
+    glassNotch.style.opacity = String(value);
+    heroNotch.style.opacity = String(value);
+  };
+
+  // The homepage layer's own box while it rides on the glass: the glass's box divided by the
+  // hero's fit scale when the layer appears, so the hero inside sits at its real size. It is laid
+  // out once (applyFrameBox); each frame then only moves and scales it with a transform, so the
+  // hero is never laid out or restyled during the dive. The glass keeps its shape while it grows,
+  // so one uniform scale matches its box on every frame.
+  const applyFrameBox = (width, height) => {
+    const style = heroFrame.style;
+    style.left = "0px";
+    style.top = "0px";
+    style.width = `${width}px`;
+    style.height = `${height}px`;
+    style.transformOrigin = "0 0";
+    // Rounded like the glass, in proportion to its size (the transform scales it with the box).
+    style.borderRadius = `${Math.min(width * 0.012, height * 0.024)}px`;
+    style.willChange = "transform, opacity";
+    heroCanvas.style.setProperty("--hero-fit-scale", "1");
+    frameBox = { width, height, heroWidth: heroPageWidth, heroHeight: heroPageHeight };
+  };
+  // Remove everything applyFrameBox and the dive set on the homepage layer.
+  const clearFrameBox = () => {
+    for (const name of ["left", "top", "width", "height", "transform", "transform-origin", "border-radius", "clip-path", "opacity", "will-change"]) {
+      heroFrame.style.removeProperty(name);
+    }
+    heroCanvas.style.removeProperty("--hero-fit-scale");
+    frameBox = null;
+  };
   // Restore the screen window to normal page flow after the dive has passed: the hero frame
   // loses every inline style and class the dive gave it, so it is the ordinary page section.
   // The "is-current" class also tells the shared UI to show the dots.
@@ -2358,16 +2425,10 @@ document.addEventListener("DOMContentLoaded", () => {
     heroSection.classList.add("is-current");
     heroFrame.classList.remove("is-active", "is-fullscreen");
     heroFrame.style.removeProperty("position");
-    heroFrame.style.removeProperty("clip-path");
-    heroFrame.style.removeProperty("left");
-    heroFrame.style.removeProperty("top");
-    heroFrame.style.removeProperty("width");
-    heroFrame.style.removeProperty("height");
-    heroFrame.style.removeProperty("border-radius");
-    heroFrame.style.removeProperty("opacity");
-    // Nothing from the intro is left on the real page: no fit scale and no notch fade value.
-    heroFrame.style.removeProperty("--notch-opacity");
-    heroCanvas.style.removeProperty("--hero-fit-scale");
+    // Nothing from the intro is left on the real page: no box, transform, clip or fit scale.
+    clearFrameBox();
+    heroNotch.style.removeProperty("opacity");
+    notchOpacity = -1;
     // Reveal the nav after a short scroll while leaving room at the page bottom.
     floatingNav.classList.toggle(
       "is-visible",
@@ -2375,14 +2436,24 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   };
 
-  // Measure the real screen and fit the undistorted hero inside its changing bounds.
-  // progress is the whole intro's 0-1 value; diveProgress is the eased 0-1 value of the dive
-  // alone (58-100%). Each frame it: hands over to the real page once the hero is reached;
-  // otherwise zooms the laptop so its screen grows toward the window, and places the flat
-  // homepage layer exactly over the glass, clipped to the glass's outline.
-  const updateHeroScene = (progress, diveProgress) => {
-    const heroSectionTop = heroSection.getBoundingClientRect().top + window.scrollY;
+  // The glass's box and its four corners, as the last frame left them. updateLaptop calls this
+  // at the start of a frame, before anything is written, when the layout is already up to date,
+  // so reading it costs nothing and forces no extra style or layout work.
+  const readGlass = () => ({
+    rect: screenDisplay.getBoundingClientRect(),
+    corners: screenCorners.map((corner) => {
+      const point = corner.getBoundingClientRect();
+      return [point.left, point.top];
+    }),
+  });
 
+  // Place the homepage layer over the glass and grow it with the dive. progress is the whole
+  // intro's 0-1 value; diveProgress is the eased 0-1 value of the dive alone (58-100%); glass is
+  // readGlass() from the start of this frame (null before the homepage layer is needed). Each
+  // frame it: hands over to the real page once the hero is reached; otherwise zooms the laptop
+  // so its screen grows toward the window, and moves and scales the flat homepage layer exactly
+  // over the glass, clipped to the glass's outline. It writes only transforms and opacity.
+  const updateHeroScene = (progress, diveProgress, glass) => {
     // The hero's top can fall between two pixels (the intro is 420svh tall), while the scroll
     // position is rounded to whole pixels. Allow one pixel, so landing exactly on the hero
     // (with the Home link, say) always gives the real page and never the intro's last frame.
@@ -2397,125 +2468,117 @@ document.addEventListener("DOMContentLoaded", () => {
     heroSection.classList.remove("is-current");
     floatingNav.classList.remove("is-visible");
     heroFrame.classList.add("is-active");
-    heroFrame.classList.remove("is-fullscreen");
     heroFrame.style.position = "fixed";
 
     // Before the dive the laptop is placed only by its own pose (see placeLaptop), so the dive
-    // wrapper stays at rest: no zoom and no offset. Setting this directly, rather than holding
-    // the screen in place by measuring it, keeps the closed laptop perfectly still on the table.
-    if (diveProgress <= 0) {
+    // wrapper stays at rest: no zoom and no offset.
+    if (diveProgress <= 0 && diveScale !== 1) {
       diveScale = 1;
       diveX = 0;
       diveY = 0;
-      laptopDive.style.removeProperty("--dive-scale");
-      laptopDive.style.removeProperty("--dive-x");
-      laptopDive.style.removeProperty("--dive-y");
+      laptopDive.style.removeProperty("transform");
     }
 
-    // The sharp homepage layer is invisible until HERO_LAYER_START, so there is nothing to place
-    // yet: skip the layout reads below while the laptop rests on the table and opens.
-    if (progress < HERO_LAYER_START) {
+    // The sharp homepage layer is invisible until HERO_LAYER_START, so there is nothing to place.
+    if (progress < HERO_LAYER_START || !glass) {
+      heroFrame.classList.remove("is-fullscreen");
       heroFrame.style.opacity = "0";
-      heroFrame.style.setProperty("--notch-opacity", "1");
-      laptopIntro.style.setProperty("--notch-opacity", "1");
+      setNotchOpacity(1);
       return;
     }
 
-    const screenRect = screenDisplay.getBoundingClientRect();
+    // The zoom happens around the stage's centre (the stage fills the window from its top-left).
+    const centerX = stageSize.width / 2;
+    const centerY = stageSize.height / 2;
+    const screenRect = glass.rect;
+    // The dive's zoom and offset that the measured glass was drawn with.
+    const lastScale = diveScale;
+    const lastX = diveX;
+    const lastY = diveY;
     if (diveProgress > 0) {
-      // The zoom happens around the stage's centre.
-      const viewportRect = laptopStage.getBoundingClientRect();
-      const centerX = viewportRect.left + viewportRect.width / 2;
-      const centerY = viewportRect.top + viewportRect.height / 2;
       // Where the screen's centre would be with no dive transform: undo last frame's zoom and
       // offset (screen point = centre + (base - centre) * scale + offset, solved for base).
-      const baseCenterX = centerX + (
-        screenRect.left + screenRect.width / 2 - centerX - diveX
-      ) / diveScale;
-      const baseCenterY = centerY + (
-        screenRect.top + screenRect.height / 2 - centerY - diveY
-      ) / diveScale;
+      const baseCenterX = centerX + (screenRect.left + screenRect.width / 2 - centerX - lastX) / lastScale;
+      const baseCenterY = centerY + (screenRect.top + screenRect.height / 2 - centerY - lastY) / lastScale;
       // The zoom at the end of the dive: the glass just covers the real hero's area (the window
-      // without its scrollbar). At that size the fit below is exactly 1.
+      // without its scrollbar). At that size the hero inside is at its real size.
       const finalScale = Math.max(
-        heroPageWidth / (screenRect.width / diveScale),
-        heroPageHeight / (screenRect.height / diveScale),
+        heroPageWidth / (screenRect.width / lastScale),
+        heroPageHeight / (screenRect.height / lastScale),
       );
       // Zoom grows in a straight line from 1 to finalScale with the eased dive progress.
-      diveScale = 1 + (finalScale - 1) * diveProgress;
+      const scale = 1 + (finalScale - 1) * diveProgress;
       // The camera move leaves the screen a little off the window's middle (the open laptop
       // sits at 56% on wide screens, lower on phones). While the screen grows, its centre
       // glides from there to where the real hero's centre will be, with the same easing, so the
       // dive starts without a step. That is the window's middle, or lower when the hero is
       // taller than the window: its top then lines up with the window's top, like the real page.
-      const endY = viewportRect.top + heroPageHeight / 2;
       const goalX = baseCenterX + (centerX - baseCenterX) * diveProgress;
-      const goalY = baseCenterY + (endY - baseCenterY) * diveProgress;
+      const goalY = baseCenterY + (heroPageHeight / 2 - baseCenterY) * diveProgress;
       // The offset that puts the zoomed screen centre exactly on that goal point.
-      diveX = goalX - (centerX + (baseCenterX - centerX) * diveScale);
-      diveY = goalY - (centerY + (baseCenterY - centerY) * diveScale);
-      laptopDive.style.setProperty("--dive-scale", `${diveScale}`);
-      laptopDive.style.setProperty("--dive-x", `${diveX}px`);
-      laptopDive.style.setProperty("--dive-y", `${diveY}px`);
+      const offsetX = goalX - (centerX + (baseCenterX - centerX) * scale);
+      const offsetY = goalY - (centerY + (baseCenterY - centerY) * scale);
+      if (scale !== diveScale || offsetX !== diveX || offsetY !== diveY) {
+        diveScale = scale;
+        diveX = offsetX;
+        diveY = offsetY;
+        laptopDive.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
+      }
     }
 
-    // Measure again after zooming, so the homepage is fitted to the glass's size in this exact
-    // frame and grows with it on every frame of the dive.
-    const alignedScreenRect = screenDisplay.getBoundingClientRect();
-    // Never above 1: rounding at the very last frame must not make the page a hair too big.
-    const heroScale = Math.min(1, fitScale(
-      alignedScreenRect.width,
-      alignedScreenRect.height,
-      heroPageWidth,
-      heroPageHeight,
-    ));
-    // Round the layer's corners like the glass, in proportion to its size.
-    const radius = Math.min(alignedScreenRect.width * 0.012, alignedScreenRect.height * 0.024);
+    // At the last intro frame the layer is the full-size page (is-fullscreen in style.css), with
+    // no box, transform or clip of its own, exactly where the real hero sits.
+    if (progress >= 0.999) {
+      if (!heroFrame.classList.contains("is-fullscreen")) {
+        heroFrame.classList.add("is-fullscreen");
+        clearFrameBox();
+      }
+      setNotchOpacity(0);
+      return;
+    }
+    heroFrame.classList.remove("is-fullscreen");
 
-    // Lay the flat homepage layer exactly over the glass's bounding box.
-    heroFrame.style.left = `${alignedScreenRect.left}px`;
-    heroFrame.style.top = `${alignedScreenRect.top}px`;
-    heroFrame.style.width = `${alignedScreenRect.width}px`;
-    heroFrame.style.height = `${alignedScreenRect.height}px`;
-    heroFrame.style.borderRadius = `${radius}px`;
-    // Clip the flat homepage layer to the glass's real outline, so it never covers the bezel
-    // or spills past the laptop. During the dive the outline blends into the plain rectangle,
-    // so the switch to the full-size page at the end has nothing left to jump.
-    // `square` goes 0 -> 1 over the last 40% of the dive; each corner of the clip polygon moves
-    // from the measured glass corner toward the box corner by that share.
+    // Where the glass is drawn this frame: the measured glass moved from last frame's zoom and
+    // offset to this frame's (the same screen-point rule as above).
+    const place = (x, y) => [
+      centerX + ((x - centerX - lastX) / lastScale) * diveScale + diveX,
+      centerY + ((y - centerY - lastY) / lastScale) * diveScale + diveY,
+    ];
+    const [left, top] = place(screenRect.left, screenRect.top);
+    const [right, bottom] = place(screenRect.right, screenRect.bottom);
+    const width = right - left;
+    const height = bottom - top;
+    // The hero's scale on the glass: fitted inside it, never above 1 (rounding at the very last
+    // frame must not make the page a hair too big).
+    const heroScale = Math.min(1, fitScale(width, height, heroPageWidth, heroPageHeight));
+    // Lay the layer out once (when it appears, or after a resize), then only move and scale it:
+    // its centre on the glass's centre, at the hero's scale.
+    if (!frameBox || frameBox.heroWidth !== heroPageWidth || frameBox.heroHeight !== heroPageHeight) {
+      applyFrameBox(width / heroScale, height / heroScale);
+    }
+    const layerX = left + width / 2 - (frameBox.width * heroScale) / 2;
+    const layerY = top + height / 2 - (frameBox.height * heroScale) / 2;
+    heroFrame.style.transform = `translate(${layerX}px, ${layerY}px) scale(${heroScale})`;
+    // Clip the layer to the glass's real outline (a slight trapezoid), so it never covers the
+    // bezel or spills past the laptop. Over the last 40% of the dive (`square` 0 -> 1) the
+    // outline blends into the glass's plain box, so the switch to the full-size page has nothing
+    // left to jump. The points are given in the layer's own (unscaled) pixels.
     const square = progressBetween(diveProgress, 0.6, 1);
-    const boxCorners = [[0, 0], [alignedScreenRect.width, 0], [alignedScreenRect.width, alignedScreenRect.height], [0, alignedScreenRect.height]];
-    const outline = screenCorners.map((corner, index) => {
-      const point = corner.getBoundingClientRect();
-      const x = point.left - alignedScreenRect.left;
-      const y = point.top - alignedScreenRect.top;
+    const toLayer = ([x, y]) => [(x - layerX) / heroScale, (y - layerY) / heroScale];
+    const boxCorners = [[left, top], [right, top], [right, bottom], [left, bottom]].map(toLayer);
+    const outline = glass.corners.map((corner, index) => {
+      const [x, y] = toLayer(place(corner[0], corner[1]));
       return `${x + (boxCorners[index][0] - x) * square}px ${y + (boxCorners[index][1] - y) * square}px`;
     });
     heroFrame.style.clipPath = `polygon(${outline.join(", ")})`;
-    // While the lid opens and the laptop glides to the middle, the homepage copy inside the
-    // 3D glass is what shows. Once the laptop has settled facing the viewer (57%), this sharp
-    // layer fades in over that copy by 60%. Both show the same fitted page, so nothing changes
-    // except that the dive can now grow this layer cleanly to full size.
+    // While the lid opens and the laptop glides to the middle, the homepage copy inside the 3D
+    // glass is what shows. Once the laptop has settled facing the viewer (57%), this sharp layer
+    // fades in over that copy by 60%. Both show the same fitted page, so nothing changes except
+    // that the dive can now grow this layer cleanly to full size.
     heroFrame.style.opacity = String(progressBetween(progress, HERO_LAYER_START, HERO_LAYER_END));
-    heroCanvas.style.setProperty("--hero-fit-scale", `${heroScale}`);
-    // Fade the camera notch out over the middle of the dive, so it is gone before the
-    // homepage fills the window. Both copies (on the glass and on the homepage layer) follow.
-    const notchOpacity = String(1 - progressBetween(diveProgress, 0.15, 0.7));
-    heroFrame.style.setProperty("--notch-opacity", notchOpacity);
-    laptopIntro.style.setProperty("--notch-opacity", notchOpacity);
-
-    // At the last intro frame, remove the hero mask and canvas transform completely.
-    if (progress >= 0.999) {
-      heroFrame.classList.add("is-fullscreen");
-      heroFrame.style.removeProperty("left");
-      heroFrame.style.removeProperty("top");
-      heroFrame.style.removeProperty("width");
-      heroFrame.style.removeProperty("height");
-      heroFrame.style.removeProperty("border-radius");
-      heroFrame.style.removeProperty("opacity");
-      heroFrame.style.removeProperty("clip-path");
-      heroCanvas.style.removeProperty("--hero-fit-scale");
-    }
+    // Fade the camera notch out over the middle of the dive, so it is gone before the homepage
+    // fills the window. Both notches (on the glass and on the homepage layer) follow.
+    setNotchOpacity(1 - progressBetween(diveProgress, 0.15, 0.7));
   };
 
   // ===== Laptop intro: typewriter =====
@@ -2727,6 +2790,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const progress = currentProgress;
+    // The glass as the last frame drew it, read now, before this frame writes anything (only
+    // once the homepage layer is needed).
+    const glass = progress >= HERO_LAYER_START ? readGlass() : null;
     // The scroll hint is gone within the first 2.5%. The greeting and side labels leave from
     // 1% to 15%, so the screen is clear before the lid starts to move. Nothing else moves yet.
     const cueFade = progressBetween(progress, 0, 0.025);
@@ -2749,7 +2815,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Once the intro is finished the laptop pose stops changing. Skip restyling its many
     // parts on every scroll of the long Home page, but still let the hero settle below.
     if (progress === renderedProgress) {
-      updateHeroScene(progress, diveProgress);
+      updateHeroScene(progress, diveProgress, glass);
       return;
     }
     renderedProgress = progress;
@@ -2770,7 +2836,8 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     // The lid goes from -90deg (shut) to +8deg (just past upright).
     laptopIntro.style.setProperty("--lid-angle", `${-90 + 98 * opening}deg`);
-    laptopIntro.style.setProperty("--screen-power", screenPower);
+    // The homepage copy on the glass fades with its own opacity (its own layer, see style.css).
+    screenHomepage.style.opacity = String(screenPower);
     laptopIntro.style.setProperty("--keyboard-reveal", keyboardReveal);
     laptopIntro.style.setProperty("--logo-opacity", `${1 - logoFade}`);
     // Slide the shine across the silver as the lid opens, so the metal catches the light.
@@ -2798,7 +2865,7 @@ document.addEventListener("DOMContentLoaded", () => {
       playKeySequence();
     }
 
-    updateHeroScene(progress, diveProgress);
+    updateHeroScene(progress, diveProgress, glass);
 
     // Keep measuring the screen while the smoothed position catches the real scroll.
     if (Math.abs(targetProgress - currentProgress) >= 0.0005) {

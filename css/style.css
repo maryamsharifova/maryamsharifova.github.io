@@ -1118,7 +1118,7 @@ b {
 }
 
 /* The homepage copy on the glass. It brightens from very faint to fully clear as the lid
-   opens (--screen-power). Around the fitted page it shows the same plain background as the
+   opens (main.js sets its opacity; --screen-power is only the starting value). Around the fitted page it shows the same plain background as the
    homepage layer used later in the dive, so the hand-over between the two is seamless. */
 .screen-homepage {
   position: absolute;
@@ -1129,6 +1129,10 @@ b {
   background: var(--hero-background);
   opacity: var(--screen-power);
   pointer-events: none;
+  /* Its own layer: the page copy is drawn once and only faded (main.js sets its opacity), so
+     it is not redrawn while the lid turns and the camera moves. (An opacity hint, not a
+     transform one: inside the 3D lid a transform hint would cost an extra drawing pass.) */
+  will-change: opacity;
 }
 
 /* ===== Laptop: silver back face ===== */
