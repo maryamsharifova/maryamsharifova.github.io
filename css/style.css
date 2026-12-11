@@ -5925,25 +5925,30 @@ html.project-window-open {
 }
 
 /* ===== Section colours: ambient glows (light) and dark luxe (dark) =====
-   Every section has its own pair of colours, set once here from its data-tone attribute (on
+   Every section has its own colour family, set once here from its data-tone attribute (on
    the section in index.html, on <main> of the separate pages, and on .portfolio-hero, so the
    copy of the hero on the laptop screen carries it too):
-     --tone       the main colour       --tone-soft  the lighter shade
-     --tone-ink   a dark shade for small labels on the light page (at least 4.5:1)
-     --tone-deep  a shade for the large gradient words on the light page (at least 3:1)
-   The whole page shares one base (--color-page) with one fixed paper grain on top of it.
-   Behind each section, two large soft radial glows in its colours sit in opposite corners,
-   alternating from section to section; a mask fades them out before the section's top and
-   bottom edges, so neighbouring sections never meet at a line. Everything is a static
-   gradient: no blur, no backdrop-filter, no animation. Memories keeps its own sand design,
-   and the intro, buttons, photo frames, the Lab game's colours and the dark screenshot
-   windows are untouched. Removing this part (and the data-tone attributes) restores the
-   previous look. */
+     --tone       the main colour        --tone-soft  the lighter shade
+     --tone-ink   a dark shade for small text on the light page (at least 4.5:1)
+     --tone-deep  the main colour darkened just enough for large text on the light page
+                  (at least 3:1, also on top of the section's own glow)
+     --tone-lift  the main colour lightened just enough for large text in dark mode (3:1)
+   The whole page shares one base (--color-page) with one fixed paper grain. Behind each
+   section, two large soft radial glows in its colours sit near opposite corners, alternating
+   from section to section, blended normally over the base so the colours stay clean. A mask
+   fades them out over the top and bottom 10% of the section, so neighbouring sections never
+   meet at a line. Inside a section, the site's teal accents (--color-teal, --color-blue,
+   --color-ocean and the few fixed teal values) become the section's colours; cards turn into
+   light frosted panels and tags into light pills. Everything is static: no blur, no
+   backdrop-filter, no animation. Memories keeps its own sand design, and the intro, buttons,
+   photo frames, the Lab game's red and green and the dark project screenshot windows are
+   untouched. Removing this part (and the data-tone attributes) restores the previous look. */
 [data-tone="home"] {
   --tone: #7fa6c9;
   --tone-soft: #a9c7e3;
   --tone-ink: #305a7f;
   --tone-deep: #3e72a1;
+  --tone-lift: #7fa6c9;
 }
 
 [data-tone="about"] {
@@ -5951,6 +5956,7 @@ html.project-window-open {
   --tone-soft: #e3b6c4;
   --tone-ink: #893d57;
   --tone-deep: #ae4d6f;
+  --tone-lift: #c98fa3;
 }
 
 [data-tone="projects"] {
@@ -5958,6 +5964,7 @@ html.project-window-open {
   --tone-soft: #7f93b8;
   --tone-ink: #304364;
   --tone-deep: #3b527b;
+  --tone-lift: #5d79ab;
 }
 
 [data-tone="resume"] {
@@ -5965,6 +5972,7 @@ html.project-window-open {
   --tone-soft: #d6a98c;
   --tone-ink: #6d4730;
   --tone-deep: #8d5c3e;
+  --tone-lift: #b48163;
 }
 
 [data-tone="lab"] {
@@ -5972,6 +5980,7 @@ html.project-window-open {
   --tone-soft: #d9918c;
   --tone-ink: #7b3734;
   --tone-deep: #a14844;
+  --tone-lift: #bd726f;
 }
 
 [data-tone="contact"] {
@@ -5979,6 +5988,7 @@ html.project-window-open {
   --tone-soft: #c3cad4;
   --tone-ink: #4e5866;
   --tone-deep: #637082;
+  --tone-lift: #9aa3b0;
 }
 
 /* The shared base and the grain tiles. The grain is SVG noise (feTurbulence) turned grey,
@@ -5999,22 +6009,33 @@ html.project-window-open {
   --page-grain-blend: screen;
 }
 
-/* Glow strengths: main colour about 38% and lighter shade about 30% in light mode; 34% and
-   16% in dark mode. Small labels use the dark ink in light mode and the lighter shade in
-   dark mode. */
+/* Glows and accents for each section.
+   Strength: the main colour at 38% and the lighter shade at 30% in light mode; 34% and 16%
+   in dark mode. Each glow is an ellipse about 60% of the window wide (taller on narrow
+   screens), fading out gently to its edge.
+   Corner A (below): the main glow near the top left, the lighter one near the bottom right.
+   On very tall sections the glows stay within 45% of a screen of the top and bottom edges. */
 [data-tone] {
   --glow-main: color-mix(in srgb, var(--tone) 38%, transparent);
   --glow-soft: color-mix(in srgb, var(--tone-soft) 30%, transparent);
+  --glow-size: 60vw max(60vw, 40vh);
+  --glow-main-at: 12% min(25%, 45vh);
+  --glow-soft-at: 90% max(85%, calc(100% - 45vh));
+  /* Small labels: the dark ink on the light page, the lighter shade in dark mode. */
   --tone-label: var(--tone-ink);
-  /* Corner A: the main glow top left and the soft one bottom right. */
-  --glow-main-x: 14%;
-  --glow-soft-x: 86%;
+  /* The site's teal accents inside this section: links, numbers, lines, dots, hover states. */
+  --color-teal: var(--tone-ink);
+  --color-ocean: var(--tone-ink);
+  --color-blue: var(--tone-deep);
 }
 
 :root[data-theme="dark"] [data-tone] {
   --glow-main: color-mix(in srgb, var(--tone) 34%, transparent);
   --glow-soft: color-mix(in srgb, var(--tone-soft) 16%, transparent);
   --tone-label: var(--tone-soft);
+  --color-teal: var(--tone-soft);
+  --color-ocean: var(--tone-soft);
+  --color-blue: var(--tone-lift);
   /* Cards keep their dark style, with a very faint border tinted in the section colour. */
   --color-border: color-mix(in srgb, var(--tone) 26%, #2d2d30);
 }
@@ -6023,14 +6044,22 @@ html.project-window-open {
 [data-tone="about"],
 [data-tone="resume"],
 [data-tone="contact"] {
-  --glow-main-x: 86%;
-  --glow-soft-x: 14%;
+  --glow-main-at: 85% min(20%, 45vh);
+  --glow-soft-at: 10% max(90%, calc(100% - 45vh));
 }
 
-/* Projects pins its stage and cuts it 1.25rem before the right edge (for the page dots), so
-   its right-hand glow sits further in and fades out before that cut. */
-[data-tone="projects"] {
-  --glow-soft-x: 72%;
+/* The two glows as background layers, used by every glow layer below. */
+[data-tone] {
+  --glow-layers:
+    radial-gradient(ellipse var(--glow-size) at var(--glow-main-at), var(--glow-main), color-mix(in srgb, var(--glow-main) 55%, transparent) 40%, transparent 100%),
+    radial-gradient(ellipse var(--glow-size) at var(--glow-soft-at), var(--glow-soft), color-mix(in srgb, var(--glow-soft) 55%, transparent) 40%, transparent 100%);
+}
+
+/* The dark project screenshot windows keep the original teal. */
+[data-tone] .project-visual {
+  --color-teal: #0889b0;
+  --color-ocean: #0b4f73;
+  --color-blue: #1c9fd0;
 }
 
 /* The page itself is the plain base (on <html>); <body> stays clear so the grain and glow
@@ -6053,68 +6082,77 @@ body::before {
 }
 
 /* The glow layer. It spans the full window width (the sections themselves have the content
-   width), lies under the grain (z-index -2) and fades out over the first and last 10rem (or
-   22% of a short section). Each ellipse fades to transparent at 70% of its size, so neither
-   glow reaches the screen edges hard. Projects carries it on its pinned stage instead, so the
-   glows stay put while the cards slide. */
+   width) and lies under the grain (z-index -2). The mask only fades the top and bottom 10%
+   of the section, so the glows are seen at full strength everywhere else. */
 [data-tone]:not(.portfolio-hero, .projects-page) {
   position: relative;
 }
 
-[data-tone]:not(.portfolio-hero, .projects-page)::before,
-[data-tone] .projects-pin::before {
+[data-tone]:not(.portfolio-hero, .projects-page)::before {
   position: absolute;
   z-index: -2;
   top: 0;
   bottom: 0;
   left: calc(50% - 50vw);
   width: 100vw;
-  background:
-    radial-gradient(ellipse 34vw 55vh at var(--glow-main-x) min(32%, 38vh), var(--glow-main), transparent 70%),
-    radial-gradient(ellipse 30vw 55vh at var(--glow-soft-x) calc(100% - min(32%, 38vh)), var(--glow-soft), transparent 70%);
-  mask-image: linear-gradient(to bottom, transparent, #000 min(10rem, 22%), #000 calc(100% - min(10rem, 22%)), transparent);
+  background: var(--glow-layers);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
   content: "";
   pointer-events: none;
-}
-
-/* The pinned stage needs a positioning box for its glow when it is not sticky (phones). */
-[data-tone] .projects-pin {
-  position: relative;
-}
-
-.projects-page.has-horizontal-scroll[data-tone] .projects-pin {
-  position: sticky;
 }
 
 /* A section inside another one (the Security lab inside resume.html) lays the base colour
    under its own glows, so the outer section's colours do not mix into it; the mask still
    fades it softly into the outer section. */
 [data-tone] [data-tone]:not(.portfolio-hero)::before {
-  background:
-    radial-gradient(ellipse 34vw 55vh at var(--glow-main-x) min(32%, 38vh), var(--glow-main), transparent 70%),
-    radial-gradient(ellipse 30vw 55vh at var(--glow-soft-x) calc(100% - min(32%, 38vh)), var(--glow-soft), transparent 70%),
-    var(--color-page);
+  background: var(--glow-layers), var(--color-page);
 }
 
-/* Home: the hero has its own solid background (it is also drawn on the laptop screen), so the
-   grain is part of that background, blended the same way as the page grain, and its two
-   glows are the steel blue pair. The intro's night sky fades out into this same base, so the
-   dive ends on the hero with no edge. The fade at the hero's foot carries the grain too, so
-   the hero runs into About without a change of texture. */
+/* Projects: the cards slide sideways on a stage pinned for several screens, and that stage is
+   cut off 1.25rem before the right edge (for the page dots). So its glows sit on their own
+   one-screen layer at the start of the track instead: sticky, like the stage, so they stay
+   put while the cards slide, and outside the cut, so nothing clips the right-hand glow.
+   The stage's negative top margin takes back the layer's height, so the stage does not move;
+   the layer keeps its full height, so it stops sliding exactly at the end of the track. */
+[data-tone] .projects-track::before {
+  position: sticky;
+  z-index: -2;
+  top: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  margin-left: calc(50% - 50vw);
+  background: var(--glow-layers);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+[data-tone] .projects-pin {
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+
+/* Home: the hero has its own solid background (it is also drawn on the laptop screen), so its
+   glows and the grain are part of that background. The intro's night sky fades out into this
+   same base, so the dive ends on the hero with no edge. The lighter glow sits a little higher
+   (70%), because the hero's foot fades into the plain base to meet About; that fade carries
+   the grain too, so the texture does not change there. The atmosphere layer keeps only its
+   faint grid. */
 .portfolio-hero[data-tone] {
+  --glow-soft-at: 88% 70%;
   background-color: var(--hero-background);
-  background-image: var(--page-grain);
-  background-size: 220px 220px;
-  background-blend-mode: var(--page-grain-blend);
+  background-image: var(--glow-layers), var(--page-grain);
+  background-size: auto, auto, 220px 220px;
+  background-blend-mode: normal, normal, var(--page-grain-blend);
 }
 
 .portfolio-hero[data-tone] .hero-atmosphere {
   background:
-    radial-gradient(ellipse at 15% 28%, var(--glow-main), transparent 42%),
-    radial-gradient(ellipse at 82% 55%, var(--glow-soft), transparent 44%),
     linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
-  background-size: auto, auto, 42px 42px, 42px 42px;
+  background-size: 42px 42px, 42px 42px;
   background-position: center;
 }
 
@@ -6126,56 +6164,165 @@ body::before {
   mask-image: linear-gradient(to bottom, transparent, #000 92%);
 }
 
+/* The hero's own teal touches: the "M" badge, the top links on hover and the glow behind the
+   buttons. (The longer selectors outweigh the light-mode teal text rule near the top.) */
+:root .portfolio-hero[data-tone] .hero-topbar .hero-brand-mark {
+  border-color: color-mix(in srgb, var(--tone) 50%, transparent);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--color-teal);
+}
+
+:root .portfolio-hero[data-tone] .hero-topbar .hero-page-nav > a:hover,
+:root .portfolio-hero[data-tone] .hero-topbar .hero-page-nav > a:focus-visible {
+  color: var(--color-teal);
+}
+
+.portfolio-hero[data-tone] .hero-actions::before {
+  background:
+    radial-gradient(ellipse at 22% 55%, color-mix(in srgb, var(--tone) 24%, transparent), transparent 60%),
+    radial-gradient(ellipse at 70% 45%, color-mix(in srgb, var(--tone-soft) 20%, transparent), transparent 60%);
+}
+
 /* Section labels ("03 · RESUME", the hero's "PRODUCT SECURITY · BAKU", the contact card
    labels) in the section's colour. */
-/* (The hero label's longer selector outweighs the light-mode teal text rule near the top of
-   this file.) */
 :root [data-tone] .eyebrow,
 :root .portfolio-hero[data-tone] .hero-copy p.hero-eyebrow {
   color: var(--tone-label);
 }
 
-/* The gradient words in the headings ("builder.", "built.", "education.", "legit?",
-   "Sharifova", "Let's talk.") and the Resume scores: from the heading colour into the
-   section's own shades. */
+/* The gradient words in the headings ("Sharifova", "builder.", "built.", "education.",
+   "legit?", "Let's talk.") and the Resume scores: from the section's darker shade to its main
+   colour (light mode), or from its main colour to the lighter shade (dark mode), each end kept
+   at 3:1 or more. */
 [data-tone] .gradient-text,
 .portfolio-hero[data-tone] .hero-title .gradient-text {
-  background-image: linear-gradient(110deg, var(--color-gradient-start), var(--tone-ink) 45%, var(--tone-deep));
+  background-image: linear-gradient(110deg, var(--tone-ink), var(--tone-deep));
 }
 
 :root[data-theme="dark"] [data-tone] .gradient-text,
 :root[data-theme="dark"] .portfolio-hero[data-tone] .hero-title .gradient-text {
-  background-image: linear-gradient(110deg, #eef0f4 4%, var(--tone-soft) 50%, var(--tone-soft));
+  background-image: linear-gradient(110deg, var(--tone-lift), var(--tone-soft));
 }
 
 /* "Let's talk." keeps its wide gradient that slides on hover, in the Contact colours. */
 :root [data-tone] .talk-link.gradient-text,
 :root:not([data-theme="dark"]) [data-tone] .talk-link.gradient-text {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-gradient-start) 0%,
-    var(--tone-ink) 22%,
-    var(--tone-deep) 40%,
-    var(--tone-ink) 58%,
-    var(--color-gradient-start) 80%,
-    var(--tone-ink) 100%
-  );
+  background-image: linear-gradient(100deg, var(--tone-ink) 0%, var(--tone-deep) 25%, var(--tone-ink) 50%, var(--tone-deep) 75%, var(--tone-ink) 100%);
 }
 
 :root[data-theme="dark"] [data-tone] .talk-link.gradient-text {
-  background-image: linear-gradient(
-    100deg,
-    #eef0f4 0%,
-    var(--tone-soft) 22%,
-    var(--tone) 40%,
-    var(--tone-soft) 58%,
-    #eef0f4 80%,
-    var(--tone-soft) 100%
-  );
+  background-image: linear-gradient(100deg, var(--tone-lift) 0%, var(--tone-soft) 25%, var(--tone-lift) 50%, var(--tone-soft) 75%, var(--tone-lift) 100%);
 }
 
 /* Dark luxe headings. :where() gives this no weight, so any heading with a colour of its own
    (the dark windows, the Lab game) keeps it. */
 :where(:root[data-theme="dark"] [data-tone]) :where(h1, h2, h3) {
   color: #eef0f4;
+}
+
+/* ----- Cards: light frosted panels with a soft shadow in the section colour ----- */
+:root:not([data-theme="dark"]) [data-tone] :is(.project-card, .contact-card, .cert-card, .language-card, .player-card) {
+  border-color: rgb(255 255 255 / 85%);
+  background: rgb(255 255 255 / 55%);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--tone) 12%, transparent);
+}
+
+/* Dark mode: the player card loses its teal wash and keeps the dark surface with a faint hint
+   of the section colour; the other cards already keep their dark style. */
+:root[data-theme="dark"] [data-tone] .player-card {
+  border-color: color-mix(in srgb, var(--tone) 32%, transparent);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--tone) 12%, transparent), transparent 55%),
+    var(--color-surface);
+}
+
+/* The border glow that follows the pointer on cards, and their hover outline. */
+[data-tone] .spotlight-card::before {
+  background: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in srgb, var(--tone) 75%, transparent), transparent 72%);
+}
+
+:root [data-tone] .spotlight-card:hover {
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+
+/* ----- Tags and pills: light pills with a border in the section colour ----- */
+:root [data-tone] :is(.skill-list, .toolkit, .project-tags) li {
+  border-color: color-mix(in srgb, var(--tone) 25%, transparent);
+  background: rgb(255 255 255 / 60%);
+  color: var(--tone-ink);
+}
+
+/* The AI toolkit tags stay a step stronger than the security ones, as before. */
+:root [data-tone] .toolkit-ai li {
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  background: color-mix(in srgb, var(--tone-soft) 22%, rgb(255 255 255 / 60%));
+  color: var(--tone-ink);
+}
+
+:root [data-tone] .skill-list li:hover {
+  border-color: var(--tone-deep);
+  background: rgb(255 255 255 / 85%);
+  color: var(--tone-ink);
+}
+
+:root[data-theme="dark"] [data-tone] :is(.skill-list, .toolkit, .project-tags) li {
+  border-color: color-mix(in srgb, var(--tone) 30%, transparent);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  color: var(--tone-soft);
+}
+
+:root[data-theme="dark"] [data-tone] .toolkit-ai li {
+  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: var(--tone-soft);
+}
+
+:root[data-theme="dark"] [data-tone] .skill-list li:hover {
+  border-color: var(--tone-soft);
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: #eef0f4;
+}
+
+/* ----- Other fixed teal accents, in the section colour ----- */
+/* Resume: the avatar's ring, the skill pips, the timeline line and its lit dots. */
+[data-tone] .player-avatar {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--tone) 60%, transparent),
+    0 0 1.35rem color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+[data-tone] .pip.is-filled {
+  background: linear-gradient(90deg, var(--color-teal), var(--color-blue));
+}
+
+[data-tone] .quest-timeline::after {
+  background: linear-gradient(var(--color-teal), var(--color-blue));
+}
+
+[data-tone] .quest.is-lit .quest-node {
+  border-color: var(--color-blue);
+  background: var(--color-teal);
+  box-shadow: 0 0 0.7rem color-mix(in srgb, var(--tone) 70%, transparent);
+}
+
+/* Contact: the round icons on the cards. */
+[data-tone] .contact-card-icon {
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+
+/* Security lab: the progress dots, the sender badge, the final rank and the link colours in
+   dark mode (the red and green answers keep their own colours). */
+[data-tone] .lab-dots li.is-current {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 25%, transparent);
+}
+
+[data-tone] :is(.mail-avatar, .lab-rank) {
+  border-color: color-mix(in srgb, var(--tone) 35%, transparent);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+
+:root[data-theme="dark"] [data-tone] :is(.mail-avatar, .lab-rank, .mail-link) {
+  color: var(--tone-soft);
 }
