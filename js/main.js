@@ -34,24 +34,33 @@
 // =====================================================================================
 
 // ===== Theme saving =====
-// The localStorage key for the visitor's theme choice. It has a "-v2" suffix so values saved
-// under the plain "portfolio-theme" key (from when dark was the default) are ignored and every
-// visitor starts in light mode; that older key is also deleted below so it does not linger.
+// The localStorage key for the visitor's theme choice ("dark" or "light"). The older, plain
+// "portfolio-theme" key is no longer used and is deleted below so it does not linger.
 const THEME_KEY = "portfolio-theme-v2";
 
-// Light is the default theme. Only a saved "dark" choice switches the page to dark, and it
-// happens here, before the first paint, so there is no flash of the wrong colours.
-// A saved "light" choice, or none at all, keeps the light default.
-// localStorage can throw (private mode, blocked storage), so the read is wrapped in try/catch.
+// Keep the page's colour-scheme and theme-color metas in step with the theme, so the browser
+// paints its own surfaces (the page behind the stylesheet, scrollbars, a phone's address bar)
+// in the matching colours. "only light" also stops browsers from darkening the light theme.
+const syncThemeMeta = (isDark) => {
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", isDark ? "dark" : "only light");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#0c0d12" : "#f6f4f1");
+};
+
+// Dark is the default theme, whatever the visitor's system setting. Only a saved "light"
+// choice (made with the theme button) keeps the page light. It happens here, in the <head>,
+// before the first paint, so there is no flash of the wrong colours on load or between pages.
+// localStorage can throw (private mode, blocked storage); then the page simply stays dark.
+let startsDark = true;
 try {
   localStorage.removeItem("portfolio-theme");
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  if (savedTheme === "dark") {
-    document.documentElement.dataset.theme = "dark";
-  }
+  startsDark = localStorage.getItem(THEME_KEY) !== "light";
 } catch (error) {
   console.warn("Could not read the saved theme preference.", error);
 }
+if (startsDark) {
+  document.documentElement.dataset.theme = "dark";
+}
+syncThemeMeta(startsDark);
 
 // Everything else waits until the HTML is parsed, so all the elements can be found.
 document.addEventListener("DOMContentLoaded", () => {
@@ -81,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
       updateToggleLabels();
       // A click flips the theme, updates the labels and saves the new choice.
       themeToggle.addEventListener("click", () => {
-        // Light is the default, so dark mode is the only theme that needs the attribute.
+        // Dark mode is the one that sets the attribute; light removes it.
         // isDark is the theme we are switching TO: true when the page is light right now.
         const isDark = document.documentElement.dataset.theme !== "dark";
 
@@ -92,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         updateToggleLabels();
+        syncThemeMeta(isDark);
 
         // Save the choice for the next visit. Storage can be blocked, so a failure only warns.
         try {

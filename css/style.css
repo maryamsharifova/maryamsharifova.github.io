@@ -110,12 +110,14 @@
 }
 
 /* ===== Theme variables ===== */
-/* Light colours are the defaults, so a first visit (or a page without JavaScript) is light.
-   Dark mode overrides only what changes, when the root has data-theme="dark".
-   "only light" also tells the browser not to darken the page by itself. Without it, browsers
+/* The light colours are written first and dark mode overrides only what changes, when the root
+   has data-theme="dark". Dark is the site's default: main.js sets data-theme="dark" in the
+   <head>, before the first paint, unless the visitor has chosen light with the theme button
+   (a page without JavaScript shows the light colours).
+   In light mode, "only light" also tells the browser not to darken the page by itself. Without it, browsers
    with an automatic dark mode (Chrome's "Auto Dark Mode for Web Contents", Edge, Samsung
    Internet, Opera) repaint this light page dark for visitors whose system is dark, even in a
-   private window. Only the theme button (data-theme="dark", below) makes the site dark. */
+   private window. */
 :root {
   color-scheme: only light;
   /* Page colours and the navy-to-blue accent palette. */
@@ -207,8 +209,9 @@
   --font-label: "JetBrains Mono", monospace;
 }
 
-/* Dark mode: the visitor switched to it with the theme button (main.js saves the choice in
-   localStorage). Only these colours change; the laptop metal and the fonts stay the same. */
+/* Dark mode: the default, and the visitor's choice when saved as "dark" (main.js keeps the
+   choice in localStorage). Only these colours change; the laptop metal and the fonts stay the
+   same. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-page: #0b0b0c;
@@ -395,7 +398,7 @@ b {
 }
 
 /* ===== Light-mode adjustments ===== */
-/* Light is the default theme, but a few parts use colours chosen for dark backgrounds (the
+/* In light mode, a few parts use colours chosen for dark backgrounds (the
    bright cyan accent, the dark floating nav). These rules apply only when the page is not in
    dark mode, so dark mode is unchanged. */
 
