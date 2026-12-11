@@ -136,7 +136,6 @@
   --hero-copy-muted: rgb(23 25 28 / 76%);
   --hero-line: rgb(13 16 32 / 13%);
   --hero-nav-muted: rgb(23 25 28 / 70%);
-  --hero-grid-line: rgb(13 16 32 / 5%);
   /* The soft shadow under the hero photo card: light and wide on the light page. */
   --hero-photo-shadow: 0 2rem 4.5rem rgb(13 16 32 / 18%), 0 0.5rem 1.2rem rgb(13 16 32 / 8%);
   --hero-primary-button: #0d1020;
@@ -224,7 +223,6 @@
   --hero-copy-muted: rgb(231 235 239 / 72%);
   --hero-line: rgb(255 255 255 / 9%);
   --hero-nav-muted: rgb(244 244 245 / 72%);
-  --hero-grid-line: rgb(255 255 255 / 3%);
   /* On the dark page the shadow is darker, so the card still lifts off the background. */
   --hero-photo-shadow: 0 2rem 4.5rem rgb(0 0 0 / 60%), 0 0.5rem 1.2rem rgb(0 0 0 / 35%);
   --hero-primary-button: #f4f4f5;
@@ -1528,7 +1526,7 @@ b {
 }
 
 /* Soft fade at the bottom of the hero, so it melts into the page instead of ending on a line.
-   The grid, glows (.hero-atmosphere, z-index -1) and network dots (.hero-particles, z-index 0)
+   The glows (.hero-atmosphere, z-index -1) and network dots (.hero-particles, z-index 0)
    would otherwise stop at a hard edge right above About. This layer comes after them at the
    same level as the dots, and below the text, photo and buttons (z-index 1), so only the
    background fades. It ends in the hero's own background colour, which is the page colour in
@@ -1576,21 +1574,12 @@ b {
   background: var(--hero-background);
 }
 
-/* The hero background: two soft glows and a faint 42px grid, behind everything (z-index -1).
-   The mask fades it all out toward the edges. */
+/* The hero background layer, behind everything (z-index -1). Its two drifting glows, in the
+   Home colours, are set in "Section colours" at the end of this file. */
 .hero-atmosphere {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 15% 28%, rgb(8 137 176 / 18%), transparent 38%),
-    radial-gradient(ellipse at 82% 55%, rgb(28 159 208 / 15%), transparent 39%),
-    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px),
-    var(--hero-background);
-  background-size: auto, auto, 42px 42px, 42px 42px, auto;
-  background-position: center;
-  mask-image: radial-gradient(ellipse at center, #000 32%, transparent 100%);
 }
 
 /* ===== Full-width hero =====
@@ -4058,35 +4047,48 @@ a.contact-value:hover,
   isolation: isolate;
 }
 
-/* The aurora glow: one wide, soft oval centred behind the monogram and "THANKS FOR VISITING"
-   (62cqi wide and 32cqi tall, a little wider than the 50cqi caption). Inside
-   it, light teal on the left blends into soft periwinkle on the right with a hint of mint at the
-   top. Each colour fades to transparent before the oval's edge, and the blur softens it further,
-   so it melts into the plain background with no edge anywhere. */
-.closing-screen::before {
+/* The glow behind the monogram and "THANKS FOR VISITING": two soft blue ovals, steel blue
+   (#7fa6c9) a little to the left and sky blue (#1c9fd0) a little to the right, together about
+   as wide as the old single oval. Each fades to transparent at its own edge and the blur
+   softens it further, so it melts into the screen with no edge. They drift slowly on their own
+   cycles (9s and 11s, moving only transform), so the blues keep shifting against each other. */
+.closing-screen::before,
+.closing-screen::after {
   position: absolute;
   z-index: -1;
   top: 50%;
   left: 50%;
-  width: 62cqi;
-  height: 32cqi;
+  width: 46cqi;
+  height: 28cqi;
   border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 34% 52%, rgb(120 212 214 / 70%), transparent 62%),
-    radial-gradient(ellipse at 68% 56%, rgb(150 162 242 / 62%), transparent 60%),
-    radial-gradient(ellipse at 55% 26%, rgb(178 236 210 / 60%), transparent 55%);
   content: "";
   filter: blur(5cqi);
   pointer-events: none;
-  transform: translate(-50%, -50%);
-  animation: aurora-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-/* A very slow, small wander around the centre: a few percent of the screen over about twenty
-   seconds, always staying behind the text. */
-@keyframes aurora-drift {
+.closing-screen::before {
+  background: radial-gradient(closest-side, rgb(127 166 201 / 55%), transparent);
+  transform: translate(-62%, -52%);
+  animation: aurora-drift-steel 9s ease-in-out infinite alternate;
+}
+
+.closing-screen::after {
+  background: radial-gradient(closest-side, rgb(28 159 208 / 32%), transparent);
+  transform: translate(-38%, -48%);
+  animation: aurora-drift-sky 11s ease-in-out infinite alternate;
+}
+
+/* A slow, small wander: a few percent of the screen, always staying behind the text. */
+@keyframes aurora-drift-steel {
   to {
-    transform: translate(calc(-50% + 3cqi), calc(-50% - 1.5cqi)) scale(1.06);
+    transform: translate(calc(-62% + 3cqi), calc(-52% - 1.5cqi)) scale(1.08);
+  }
+}
+
+@keyframes aurora-drift-sky {
+  to {
+    transform: translate(calc(-38% - 3cqi), calc(-48% + 1.5cqi)) scale(0.95);
   }
 }
 
@@ -4112,9 +4114,10 @@ a.contact-value:hover,
   white-space: nowrap;
 }
 
-/* For visitors who prefer less motion, the aurora glow stays still. */
+/* For visitors who prefer less motion, the glow stays still. */
 @media (prefers-reduced-motion: reduce) {
-  .closing-screen::before {
+  .closing-screen::before,
+  .closing-screen::after {
     animation: none;
   }
 }
@@ -5935,12 +5938,12 @@ html.project-window-open {
      --tone-lift  the main colour lightened just enough for large text in dark mode (3:1)
    The whole page shares one base (--color-page) with one fixed paper grain. Behind each
    section, two large soft radial glows in its colours sit near opposite corners, alternating
-   from section to section, blended normally over the base so the colours stay clean. A mask
-   fades them out over the top and bottom 10% of the section, so neighbouring sections never
-   meet at a line. Inside a section, the site's teal accents (--color-teal, --color-blue,
+   from section to section, blended normally over the base so the colours stay clean. The
+   glows reach across the section edges and drift very slowly, so neighbouring colours blend
+   into each other with no band or line. Inside a section, the site's teal accents (--color-teal, --color-blue,
    --color-ocean and the few fixed teal values) become the section's colours; cards turn into
-   light frosted panels and tags into light pills. Everything is static: no blur, no
-   backdrop-filter, no animation. Memories keeps its own sand design, and the intro, buttons,
+   light frosted panels and tags into light pills. The only motion is the glows' slow drift
+   (transform only, off with reduced motion): no blur, no backdrop-filter, no JavaScript. Memories keeps its own sand design, and the intro, buttons,
    photo frames, the Lab game's red and green and the dark project screenshot windows are
    untouched. Removing this part (and the data-tone attributes) restores the previous look. */
 [data-tone="home"] {
@@ -6010,17 +6013,24 @@ html.project-window-open {
 }
 
 /* Glows and accents for each section.
-   Strength: the main colour at 38% and the lighter shade at 30% in light mode; 34% and 16%
-   in dark mode. Each glow is an ellipse about 60% of the window wide (taller on narrow
-   screens), fading out gently to its edge.
-   Corner A (below): the main glow near the top left, the lighter one near the bottom right.
-   On very tall sections the glows stay within 45% of a screen of the top and bottom edges. */
+   Each section has two large soft glows, each its own layer: its main colour near its top and
+   its lighter shade near its bottom. Strength: 40% and 35% in light mode; 34% and 16% in dark
+   mode. Both glows of a section sit on the same side, and the side alternates from section to
+   section (A: left, B: right), so at every boundary the bottom glow of one section and the top
+   glow of the next sit on opposite sides and overlap in the middle: the colours blend into each
+   other across the whole width, with no pale band and no line. */
 [data-tone] {
-  --glow-main: color-mix(in srgb, var(--tone) 38%, transparent);
-  --glow-soft: color-mix(in srgb, var(--tone-soft) 30%, transparent);
-  --glow-size: 60vw max(60vw, 40vh);
-  --glow-main-at: 12% min(25%, 45vh);
-  --glow-soft-at: 90% max(85%, calc(100% - 45vh));
+  --glow-main: color-mix(in srgb, var(--tone) 40%, transparent);
+  --glow-soft: color-mix(in srgb, var(--tone-soft) 35%, transparent);
+  /* Each glow is an ellipse the width of the window (at least 30rem) and a screen tall (at
+     least 40rem), centred 20% in from its side and 12% of a screen inside the section's top
+     or bottom edge, so a good part of it reaches into the neighbouring section. */
+  --glow-w: max(100vw, 30rem);
+  --glow-h: max(100vh, 40rem);
+  --glow-cx: 20vw;
+  /* Drift cycle lengths; different for every glow so none move in step. */
+  --drift-main: 18s;
+  --drift-soft: 22s;
   /* Small labels: the dark ink on the light page, the lighter shade in dark mode. */
   --tone-label: var(--tone-ink);
   /* The site's teal accents inside this section: links, numbers, lines, dots, hover states. */
@@ -6040,20 +6050,18 @@ html.project-window-open {
   --color-border: color-mix(in srgb, var(--tone) 26%, #2d2d30);
 }
 
-/* Corner B (mirrored) for every other section: About, Resume, Contact. */
+/* Side B (right) for every other section: About, Resume, Contact. */
 [data-tone="about"],
 [data-tone="resume"],
 [data-tone="contact"] {
-  --glow-main-at: 85% min(20%, 45vh);
-  --glow-soft-at: 10% max(90%, calc(100% - 45vh));
+  --glow-cx: 80vw;
 }
 
-/* The two glows as background layers, used by every glow layer below. */
-[data-tone] {
-  --glow-layers:
-    radial-gradient(ellipse var(--glow-size) at var(--glow-main-at), var(--glow-main), color-mix(in srgb, var(--glow-main) 55%, transparent) 40%, transparent 100%),
-    radial-gradient(ellipse var(--glow-size) at var(--glow-soft-at), var(--glow-soft), color-mix(in srgb, var(--glow-soft) 55%, transparent) 40%, transparent 100%);
-}
+[data-tone="about"] { --drift-main: 16s; --drift-soft: 21s; }
+[data-tone="projects"] { --drift-main: 19s; }
+[data-tone="resume"] { --drift-main: 17s; --drift-soft: 20s; }
+[data-tone="lab"] { --drift-main: 15s; --drift-soft: 19s; }
+[data-tone="contact"] { --drift-main: 20s; --drift-soft: 14s; }
 
 /* The dark project screenshot windows keep the original teal. */
 [data-tone] .project-visual {
@@ -6063,8 +6071,11 @@ html.project-window-open {
 }
 
 /* The page itself is the plain base (on <html>); <body> stays clear so the grain and glow
-   layers below, which sit under the content, are not covered by it. */
+   layers below, which sit under the content, are not covered by it. Its overflow is clipped
+   (clip makes no scroll box, so sticky and fixed parts still work), so the glow reaching out
+   below the last section cannot add empty scroll space after the footer. */
 body {
+  overflow: clip;
   background: transparent;
 }
 
@@ -6081,39 +6092,82 @@ body::before {
   pointer-events: none;
 }
 
-/* The glow layer. It spans the full window width (the sections themselves have the content
-   width) and lies under the grain (z-index -2). The mask only fades the top and bottom 10%
-   of the section, so the glows are seen at full strength everywhere else. */
+/* The slow drift: transform only (a 40-60px wander and a scale between 0.95 and 1.12), eased
+   and reversing, so the colours breathe without anything visibly moving. */
+@keyframes glow-drift-a {
+  from {
+    transform: translate3d(-24px, -18px, 0) scale(0.96);
+  }
+
+  to {
+    transform: translate3d(28px, 22px, 0) scale(1.1);
+  }
+}
+
+@keyframes glow-drift-b {
+  from {
+    transform: translate3d(26px, 20px, 0) scale(1.08);
+  }
+
+  to {
+    transform: translate3d(-22px, -26px, 0) scale(0.95);
+  }
+}
+
+/* The two glow layers of a section (::before near the top, ::after near the bottom). They are
+   positioned from the full window width (the sections themselves have the content width), lie
+   under the grain (z-index -2) and reach out past the section's edges; each is one
+   radial-gradient(closest-side) that fades to transparent at its own edge, so it never shows a
+   border. Static gradients moved by transform only, on their own layer (will-change). */
 [data-tone]:not(.portfolio-hero, .projects-page) {
   position: relative;
 }
 
-[data-tone]:not(.portfolio-hero, .projects-page)::before {
+[data-tone]:not(.portfolio-hero, .projects-page)::before,
+[data-tone]:not(.portfolio-hero, .projects-page)::after {
   position: absolute;
   z-index: -2;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 50vw);
-  width: 100vw;
-  background: var(--glow-layers);
-  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  left: calc(50% - 50vw + var(--glow-cx) - var(--glow-w) / 2);
+  width: var(--glow-w);
+  height: var(--glow-h);
   content: "";
   pointer-events: none;
+  will-change: transform;
 }
 
-/* A section inside another one (the Security lab inside resume.html) lays the base colour
-   under its own glows, so the outer section's colours do not mix into it; the mask still
-   fades it softly into the outer section. */
-[data-tone] [data-tone]:not(.portfolio-hero)::before {
-  background: var(--glow-layers), var(--color-page);
+[data-tone]:not(.portfolio-hero, .projects-page)::before {
+  top: calc(12vh - var(--glow-h) / 2);
+  background: radial-gradient(closest-side, var(--glow-main), transparent);
+  animation: glow-drift-a var(--drift-main) ease-in-out infinite alternate;
+}
+
+[data-tone]:not(.portfolio-hero, .projects-page)::after {
+  bottom: calc(12vh - var(--glow-h) / 2);
+  background: radial-gradient(closest-side, var(--glow-soft), transparent);
+  animation: glow-drift-b var(--drift-soft) ease-in-out infinite alternate;
+}
+
+/* About on Home follows the hero, whose solid background would cut a glow reaching up into it.
+   Its top glow starts at its own top edge instead (fading to nothing there), meeting the
+   hero's foot, which fades into the plain base. */
+.portfolio-hero-section + [data-tone]::before {
+  top: 0;
+}
+
+/* resume.html holds the Security lab inside the Resume page: the Resume's bottom glow would
+   land on the Lab, so it is left out there, and the Lab's top glow reaches up into the Resume. */
+[data-tone]:has([data-tone])::after {
+  display: none;
 }
 
 /* Projects: the cards slide sideways on a stage pinned for several screens, and that stage is
    cut off 1.25rem before the right edge (for the page dots). So its glows sit on their own
    one-screen layer at the start of the track instead: sticky, like the stage, so they stay
-   put while the cards slide, and outside the cut, so nothing clips the right-hand glow.
-   The stage's negative top margin takes back the layer's height, so the stage does not move;
-   the layer keeps its full height, so it stops sliding exactly at the end of the track. */
+   put while the cards slide, and outside the cut, so nothing clips them. Both glows fade to
+   nothing inside this layer's top and bottom edges; the neighbouring sections' glows reach in
+   across the boundaries. The stage's negative top margin takes back the layer's height, so
+   the stage does not move; the layer keeps its full height, so it stops sliding exactly at the
+   end of the track. */
 [data-tone] .projects-track::before {
   position: sticky;
   z-index: -2;
@@ -6123,10 +6177,13 @@ body::before {
   height: 100vh;
   height: 100svh;
   margin-left: calc(50% - 50vw);
-  background: var(--glow-layers);
-  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  background:
+    radial-gradient(closest-side, var(--glow-main), transparent) calc(var(--glow-cx) - var(--glow-w) / 2) 0 / var(--glow-w) 62% no-repeat,
+    radial-gradient(closest-side, var(--glow-soft), transparent) calc(var(--glow-cx) - var(--glow-w) / 2) 100% / var(--glow-w) 62% no-repeat;
   content: "";
   pointer-events: none;
+  will-change: transform;
+  animation: glow-drift-a var(--drift-main) ease-in-out infinite alternate;
 }
 
 [data-tone] .projects-pin {
@@ -6134,26 +6191,62 @@ body::before {
   margin-top: -100svh;
 }
 
-/* Home: the hero has its own solid background (it is also drawn on the laptop screen), so its
-   glows and the grain are part of that background. The intro's night sky fades out into this
-   same base, so the dive ends on the hero with no edge. The lighter glow sits a little higher
-   (70%), because the hero's foot fades into the plain base to meet About; that fade carries
-   the grain too, so the texture does not change there. The atmosphere layer keeps only its
-   faint grid. */
-.portfolio-hero[data-tone] {
-  --glow-soft-at: 88% 70%;
-  background-color: var(--hero-background);
-  background-image: var(--glow-layers), var(--page-grain);
-  background-size: auto, auto, 220px 220px;
-  background-blend-mode: normal, normal, var(--page-grain-blend);
+/* Memories keeps its sand design but feathers in and out: its top and bottom padding fade from
+   transparent to the sand, so the neighbouring sections' glows run into it with no edge. The
+   heading and the photo strip sit below the top padding, so they are never faded. */
+.memories-section {
+  --memories-feather: var(--home-section-space, 5rem);
+  /* Eased (not a straight ramp), so the start and end of the fade show no edge either. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgb(0 0 0 / 12%) calc(var(--memories-feather) * 0.3),
+    rgb(0 0 0 / 50%) calc(var(--memories-feather) * 0.6),
+    rgb(0 0 0 / 88%) calc(var(--memories-feather) * 0.85),
+    #000 var(--memories-feather),
+    #000 calc(100% - var(--memories-feather)),
+    rgb(0 0 0 / 88%) calc(100% - var(--memories-feather) * 0.85),
+    rgb(0 0 0 / 50%) calc(100% - var(--memories-feather) * 0.6),
+    rgb(0 0 0 / 12%) calc(100% - var(--memories-feather) * 0.3),
+    transparent 100%
+  );
 }
 
-.portfolio-hero[data-tone] .hero-atmosphere {
-  background:
-    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
-  background-size: 42px 42px, 42px 42px;
-  background-position: center;
+/* Home: the hero has its own solid background (it is also drawn on the laptop screen), so the
+   grain is part of that background, and its two glows (steel blue top left, lighter blue right)
+   drift on the hero's own background layer, which the laptop-screen copy carries too. The
+   intro's night sky fades out into the same base, so the dive ends on the hero with no edge.
+   The hero's foot fades into the plain base to meet About, and that fade carries the grain, so
+   the texture does not change there. The square grid that used to sit here is gone. */
+.portfolio-hero[data-tone] {
+  background-color: var(--hero-background);
+  background-image: var(--page-grain);
+  background-size: 220px 220px;
+  background-blend-mode: var(--page-grain-blend);
+}
+
+.portfolio-hero[data-tone] .hero-atmosphere::before,
+.portfolio-hero[data-tone] .hero-atmosphere::after {
+  position: absolute;
+  width: 80%;
+  height: 95%;
+  content: "";
+  pointer-events: none;
+  will-change: transform;
+}
+
+.portfolio-hero[data-tone] .hero-atmosphere::before {
+  top: calc(28% - 47.5%);
+  left: calc(15% - 40%);
+  background: radial-gradient(closest-side, var(--glow-main), transparent);
+  animation: glow-drift-a 14s ease-in-out infinite alternate;
+}
+
+.portfolio-hero[data-tone] .hero-atmosphere::after {
+  top: calc(66% - 47.5%);
+  left: calc(85% - 40%);
+  background: radial-gradient(closest-side, var(--glow-soft), transparent);
+  animation: glow-drift-b 20s ease-in-out infinite alternate;
 }
 
 .portfolio-hero[data-tone]::after {
@@ -6162,6 +6255,17 @@ body::before {
   background-size: 220px 220px;
   background-blend-mode: var(--page-grain-blend);
   mask-image: linear-gradient(to bottom, transparent, #000 92%);
+}
+
+/* Visitors who prefer less motion get still glows. */
+@media (prefers-reduced-motion: reduce) {
+  [data-tone]:not(.portfolio-hero, .projects-page)::before,
+  [data-tone]:not(.portfolio-hero, .projects-page)::after,
+  [data-tone] .projects-track::before,
+  .portfolio-hero[data-tone] .hero-atmosphere::before,
+  .portfolio-hero[data-tone] .hero-atmosphere::after {
+    animation: none;
+  }
 }
 
 /* The hero's own teal touches: the "M" badge, the top links on hover and the glow behind the
