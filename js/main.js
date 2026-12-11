@@ -1785,18 +1785,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const spot = section.querySelector(".memories-spot");
 
-    // Each photo's colour: data-color in the HTML, or, once a real photo has loaded, the photo's
-    // own average colour (lightened a little, so it suits the light page; style.css deepens it
-    // for dark mode). It also colours the placeholder gradient (style.css reads --memory-tint).
-    const photoColor = (item) => item.dataset.photoColor || item.dataset.color;
-    const showColor = (item) => {
-      const color = photoColor(item);
-      if (color) item.style.setProperty("--memory-tint", color);
+    // The photo being looked at (see setTint below). Declared first, because a photo that is
+    // already loaded reads its colour straight away and may need it.
+    let tintedItem = null;
+    const darkTheme = () => document.documentElement.dataset.theme === "dark";
+
+    // Each photo's base colour is its own average colour (photoColor, once read from the
+    // image), or data-color from the HTML when the pixels cannot be read. The glow uses it
+    // lightened in light mode and deepened in dark mode, with a little more saturation so even
+    // a greyish photo gives a visible tint.
+    const toHex = (rgb) => `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
+    const themedColor = (hex) => {
+      const rgb = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+      const grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
+      const vivid = rgb.map((value) => Math.min(255, Math.max(0, grey + (value - grey) * 1.6)));
+      const [target, amount] = darkTheme() ? [[12, 13, 18], 0.25] : [[255, 255, 255], 0.35];
+      return toHex(vivid.map((value, index) => value * (1 - amount) + target[index] * amount));
+    };
+    const photoColor = (item) => {
+      const base = item.dataset.photoColor || item.dataset.color;
+      return base ? themedColor(base) : null;
     };
 
-    // The average colour of an image: drawn at 16x16 onto a canvas and averaged, then mixed 35%
-    // toward white. Reading the pixels throws when the browser treats the image as coming from
-    // another site (for example when the page is opened from file://); then data-color stays.
+    // The average colour of an image: drawn at 16x16 onto a canvas and averaged. Reading the
+    // pixels throws when the browser treats the image as coming from another site (for example
+    // when the page is opened from file://); then data-color stays.
     const readPhotoColor = (item, img) => {
       try {
         const canvas = document.createElement("canvas");
@@ -1811,13 +1824,7 @@ document.addEventListener("DOMContentLoaded", () => {
           sum[1] += pixels[index + 1];
           sum[2] += pixels[index + 2];
         }
-        const count = pixels.length / 4;
-        const hex = sum
-          .map((total) => Math.round(total / count * 0.65 + 255 * 0.35))
-          .map((value) => value.toString(16).padStart(2, "0"))
-          .join("");
-        item.dataset.photoColor = `#${hex}`;
-        showColor(item);
+        item.dataset.photoColor = toHex(sum.map((total) => total / (pixels.length / 4)));
         if (item === tintedItem) section.style.setProperty("--memories-tint", photoColor(item));
       } catch (error) {
         // Keep data-color.
@@ -1825,17 +1832,20 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     items.forEach((item) => {
-      showColor(item);
       const img = item.querySelector(".memory-photo img");
       if (!img) return;
       if (img.complete && img.naturalWidth) readPhotoColor(item, img);
       else img.addEventListener("load", () => readPhotoColor(item, img), { once: true });
     });
 
+    // Switching the theme re-tones the glow of the photo being looked at.
+    new MutationObserver(() => {
+      if (tintedItem) section.style.setProperty("--memories-tint", photoColor(tintedItem));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
     // Put the photo glow's centre behind the active photo (horizontally) and the middle of the
     // strip (vertically), in px within the section. Called again while the strip scrolls, so the
     // glow follows the photo.
-    let tintedItem = null;
     const placeSpot = () => {
       if (!tintedItem) return;
       const sectionBox = section.getBoundingClientRect();
@@ -1847,7 +1857,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Make this photo the active one (or none): its colour and position go to the glow, it gets
     // is-active (lift) and the section is-tinted (glow shown, other photos dimmed). style.css does
-    // the 0.6s glide and fade (none with reduced motion) and the deeper dark-mode colour.
+    // the 0.6s glide and fade (none with reduced motion).
     const setTint = (item) => {
       if (item === tintedItem) return;
       const wasIdle = !tintedItem;

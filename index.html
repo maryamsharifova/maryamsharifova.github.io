@@ -832,25 +832,21 @@
       </section>
 
       <!-- ===== Memories: a warm photo strip with its own fonts and colours (only on Home). =====
-           Each photo has a data-color tint; main.js fades the section background to it on hover
+           main.js reads each photo's colour and fades a glow in it behind the photo on hover
            or focus (on phones: the photo nearest the centre while swiping), lets a mouse drag the
            strip sideways and fills the progress line. Everything else is in style.css under
            "Memories".
 
-           HOW TO ADD A REAL PHOTO (one line per photo):
-           1. Put the image in images/memories/, for example images/memories/01.jpg.
-           2. In its item below, replace the placeholder line
-                <span class="memory-placeholder" aria-hidden="true"></span>
-              with
-                <img src="images/memories/01.jpg" width="1200" height="1500" loading="lazy" alt="What the photo shows">
-              using the image's real width and height in pixels, and an alt text that describes it.
-           3. Change "Photo 01" to your caption and "2026" to the date.
-           The frame size comes from --w and --h on the item (width and height, in units of about
-           1rem that grow a little on big screens), and the photo is cropped to fill it, so adjust
-           them to match the photo's shape if you like (for example --w: 12; --h: 16 for 3:4).
-           data-color is the photo's colour for the glow behind it. Once a real photo is in place,
-           main.js reads its colour from the image itself and only falls back to data-color
-           when the browser does not allow that (for example when the page is opened from file://). -->
+           HOW TO ADD OR CHANGE A PHOTO (one item per photo):
+           1. Put the image in images/memories/, for example images/memories/11.jpg.
+           2. Copy an item below and set the img's src, its real width and height in pixels,
+              and an alt text that describes it; the figcaption holds the caption.
+           3. On the item, --ar is the photo's width divided by its height, and --h its height
+              in units of about 1rem that grow a little on big screens. The frame is --h tall
+              and --h × --ar wide, so the photo keeps its own shape and is never cropped.
+           4. data-color is the photo's average colour, used for the glow only when the browser
+              does not let main.js read the colour from the image itself (for example when the
+              page is opened from file://). -->
       <section id="memories" class="memories-section home-section" aria-labelledby="memories-title">
         <!-- The section's two slow, drifting colour glows (drawn by style.css, decoration only). -->
         <div class="memories-glows" aria-hidden="true"></div>
@@ -871,70 +867,85 @@
              main.js); the page still scrolls up and down over it as usual. -->
         <div class="memories-strip" data-reveal>
           <ul class="memories-track" aria-label="Photos">
-            <li class="memory" data-color="#e8b4b8" style="--w: 15; --h: 19">
+            <li class="memory" data-color="#5e5245" style="--h: 15; --ar: 1.3784">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
-                  <span class="memory-placeholder" aria-hidden="true"></span>
+                  <img src="images/memories/01.jpg" width="1100" height="798" loading="lazy" decoding="async" alt="Me as a toddler in front of a computer screen">
                 </div>
-                <figcaption>
-                  <span class="memory-caption">Photo 01</span>
-                  <span class="memory-date">2026</span>
-                </figcaption>
+                <figcaption class="memory-caption">Curious about computers since day one</figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#b7cde3" style="--w: 12; --h: 15">
+            <li class="memory" data-color="#9a7776" style="--h: 17; --ar: 1.0368">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
-                  <span class="memory-placeholder" aria-hidden="true"></span>
+                  <img src="images/memories/02.jpg" width="1100" height="1061" loading="lazy" decoding="async" alt="Me holding big bouquets of roses at my school graduation">
                 </div>
-                <figcaption>
-                  <span class="memory-caption">Photo 02</span>
-                  <span class="memory-date">2026</span>
-                </figcaption>
+                <figcaption class="memory-caption">Graduated with honours and a 5.0 GPA</figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#f0c3a0" style="--w: 20; --h: 14">
+            <li class="memory" data-color="#73756f" style="--h: 21.5; --ar: 0.5655">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
-                  <span class="memory-placeholder" aria-hidden="true"></span>
+                  <img src="images/memories/03.jpg" width="622" height="1100" loading="lazy" decoding="async" alt="Me in a graduation robe with my name on it, on a wooden balcony">
                 </div>
-                <figcaption>
-                  <span class="memory-caption">Photo 03</span>
-                  <span class="memory-date">2026</span>
-                </figcaption>
+                <figcaption class="memory-caption">Graduation day, the end of one chapter</figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#dba7b5" style="--w: 13; --h: 13">
+            <li class="memory" data-color="#7a7b78" style="--h: 18; --ar: 0.7500">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
-                  <span class="memory-placeholder" aria-hidden="true"></span>
+                  <img src="images/memories/04.jpg" width="825" height="1100" loading="lazy" decoding="async" alt="An ADA University building with warm lights at dusk">
                 </div>
-                <figcaption>
-                  <span class="memory-caption">Photo 04</span>
-                  <span class="memory-date">2026</span>
-                </figcaption>
+                <figcaption class="memory-caption">ADA life begins</figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#a9b6c9" style="--w: 16; --h: 21">
+            <li class="memory" data-color="#767d60" style="--h: 20; --ar: 0.7500">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
-                  <span class="memory-placeholder" aria-hidden="true"></span>
+                  <img src="images/memories/05.jpg" width="825" height="1100" loading="lazy" decoding="async" alt="Me standing under a tree on the ADA University campus">
                 </div>
-                <figcaption>
-                  <span class="memory-caption">Photo 05</span>
-                  <span class="memory-date">2026</span>
-                </figcaption>
+                <figcaption class="memory-caption">First day at ADA</figcaption>
               </figure>
             </li>
-            <li class="memory" data-color="#e6c79a" style="--w: 11.5; --h: 16">
+            <!-- 06 and 07 are one moment: same height and a small gap between them (memory--paired). -->
+            <li class="memory" data-color="#69553f" style="--h: 18.5; --ar: 0.7500">
               <figure class="memory-figure" tabindex="0">
                 <div class="memory-photo">
-                  <span class="memory-placeholder" aria-hidden="true"></span>
+                  <img src="images/memories/06.jpg" width="825" height="1100" loading="lazy" decoding="async" alt="Me holding a birthday bouquet of roses and daisies">
                 </div>
-                <figcaption>
-                  <span class="memory-caption">Photo 06</span>
-                  <span class="memory-date">2026</span>
-                </figcaption>
+                <figcaption class="memory-caption">Finally legal</figcaption>
+              </figure>
+            </li>
+            <li class="memory memory--paired" data-color="#675745" style="--h: 18.5; --ar: 0.7500">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <img src="images/memories/07.jpg" width="825" height="1100" loading="lazy" decoding="async" alt="Me with my childhood friend">
+                </div>
+                <figcaption class="memory-caption">Friends since childhood</figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#7f6a55" style="--h: 16.5; --ar: 0.9955">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <img src="images/memories/08.jpg" width="1095" height="1100" loading="lazy" decoding="async" alt="A selfie with my university friend">
+                </div>
+                <figcaption class="memory-caption">The friends uni gave me</figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#a39689" style="--h: 15.5; --ar: 1.3333">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <img src="images/memories/09.jpg" width="1100" height="825" loading="lazy" decoding="async" alt="Me with a university friend in front of a wall of words">
+                </div>
+                <figcaption class="memory-caption">Found my people at ADA</figcaption>
+              </figure>
+            </li>
+            <li class="memory" data-color="#977b78" style="--h: 19.5; --ar: 0.7500">
+              <figure class="memory-figure" tabindex="0">
+                <div class="memory-photo">
+                  <img src="images/memories/10.jpg" width="900" height="1200" loading="lazy" decoding="async" alt="A collage of bouquets I have received, with a lilac bouquet in front of Baku buildings">
+                </div>
+                <figcaption class="memory-caption">Flowers always make my day</figcaption>
               </figure>
             </li>
           </ul>
@@ -944,8 +955,8 @@
         <div class="memories-inner memories-footer" data-reveal>
           <span class="memories-progress" aria-hidden="true"><span></span></span>
           <span class="memories-hint">
-            <span class="memories-hint-pointer">drag to wander</span>
-            <span class="memories-hint-touch">swipe to wander</span>
+            <span class="memories-hint-pointer">Drag to explore</span>
+            <span class="memories-hint-touch">Swipe to explore</span>
           </span>
         </div>
       </section>

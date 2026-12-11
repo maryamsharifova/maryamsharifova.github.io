@@ -5545,9 +5545,9 @@ html.project-window-open {
    bottom edges and drift slowly. On top of them, .memories-spot is a big soft glow in the
    colour of the photo being looked at, which glides behind that photo.
    main.js sets these custom properties:
-     --memory-tint on each .memory, from its data-color (or a real photo's own colour);
      --memories-tint on the section, the colour of the photo being hovered, focused or, on
-       touch screens, nearest the centre, together with the is-tinted class (and is-active on
+       touch screens, nearest the centre (lightened in light mode, deepened in dark mode),
+       together with the is-tinted class (and is-active on
        that photo);
      --spot-x and --spot-y on the section, the centre of that photo in the section, in px;
      --memories-progress on the section, from 0 to 1, how far the strip is scrolled. */
@@ -5570,9 +5570,9 @@ html.project-window-open {
   --glow-w: max(100vw, 30rem);
   --glow-h: max(100vh, 40rem);
   --glow-cx: 80vw;
-  /* The size unit of the photo frames: each frame is --w by --h of these. It is 1rem up to
-     a 1366px window and grows with wider windows (1.17vw), so the strip still runs past the
-     edge on big monitors instead of all six photos fitting with nothing left to drag. */
+  /* The size unit of the photo frames: each frame is --h of these tall. It is 1rem up to
+     a 1366px window and grows with wider windows (1.17vw), so the photos stay large on big
+     monitors and the strip still runs past the edge. */
   --memory-unit: max(1rem, 1.17vw);
   position: relative;
   color: var(--memories-text);
@@ -5666,8 +5666,8 @@ html.project-window-open {
 }
 
 /* Dark mode: the shared dark base with the sand glows at 34% and 16% (like the other sections),
-   cream text and amber accents. The photo glow uses a deeper version of the photo's colour at
-   about 40%, so the cream text stays readable over it. */
+   cream text and amber accents. The photo glow is a deeper version of the photo's colour
+   (main.js deepens it in dark mode) at 50%, so the cream text stays readable over it. */
 :root[data-theme="dark"] .memories-section {
   --memories-text: #f5e4d0;
   --memories-muted: rgb(245 228 208 / 76%);
@@ -5680,7 +5680,7 @@ html.project-window-open {
 }
 
 :root[data-theme="dark"] .memories-spot {
-  --memories-spot-color: color-mix(in srgb, color-mix(in srgb, var(--memories-tint, transparent) 85%, #0c0d12) 40%, transparent);
+  --memories-spot-color: color-mix(in srgb, var(--memories-tint, transparent) 50%, transparent);
 }
 
 .memories-inner {
@@ -5750,14 +5750,17 @@ html.project-window-open {
   display: none;
 }
 
-/* The row of photos. Its side padding equals the site margin, so the first photo starts under
+/* The row of photos. --memories-gap is the space between photos; a pair (memory--paired)
+   sits much closer. Its side padding equals the site margin, so the first photo starts under
    the heading and the last one keeps the same space at the end. The top padding leaves room
    for the hover lift and the focus outline. */
 .memories-track {
   width: max-content;
   display: flex;
+  --memories-gap: clamp(1rem, 2.2vw, 2rem);
+  --memories-pair-gap: clamp(0.35rem, 0.6vw, 0.6rem);
   align-items: flex-end;
-  gap: clamp(1rem, 2.2vw, 2rem);
+  gap: var(--memories-gap);
   margin: 0;
   padding: 1rem var(--site-gutter) 0.5rem;
   list-style: none;
@@ -5778,12 +5781,17 @@ html.project-window-open {
   }
 }
 
-/* One photo. --w and --h on the item (in --memory-unit) set its frame, so each one has its
-   own size. */
+/* One photo. --h on the item (in --memory-unit) is its height and --ar its own aspect ratio
+   (width / height), so each frame has the photo's exact shape and the heights vary a little. */
 .memory {
-  --memory-tint: #ead8c6;
   flex: none;
-  width: calc(var(--w) * var(--memory-unit));
+  width: calc(var(--h) * var(--ar) * var(--memory-unit));
+}
+
+/* The second photo of a pair (06 and 07) moves up close to the first, so they read as one
+   moment side by side. */
+.memory--paired {
+  margin-inline-start: calc(var(--memories-pair-gap) - var(--memories-gap));
 }
 
 .memory-figure {
@@ -5813,10 +5821,10 @@ html.project-window-open {
   transform: translateY(-10px);
 }
 
-/* The placeholder and, later, the real photo fill the frame. object-fit: cover crops the photo
-   to the frame's shape instead of stretching it. Images cannot be dragged out of the strip. */
-.memory-photo img,
-.memory-placeholder {
+/* The photo fills its frame. The frame already has the photo's shape, so object-fit: cover
+   only evens out rounding by a pixel or so (never a stretch). Images cannot be dragged out of
+   the strip. */
+.memory-photo img {
   position: absolute;
   inset: 0;
   display: block;
@@ -5827,36 +5835,18 @@ html.project-window-open {
   -webkit-user-drag: none;
 }
 
-/* Until the photos arrive: a soft gradient in the photo's own tint, with a light glow. */
-.memory-placeholder {
-  background:
-    radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--memory-tint) 40%, #fff) 0, transparent 58%),
-    linear-gradient(155deg, color-mix(in srgb, var(--memory-tint) 72%, #fff), var(--memory-tint) 52%, color-mix(in srgb, var(--memory-tint) 80%, #b5603a));
-}
-
-:root[data-theme="dark"] .memory-placeholder {
-  background:
-    radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--memory-tint) 30%, transparent) 0, transparent 58%),
-    linear-gradient(155deg, color-mix(in srgb, var(--memory-tint) 74%, #2a1d17), color-mix(in srgb, var(--memory-tint) 46%, #2a1d17));
-}
-
 /* Keyboard focus: a terracotta ring around the photo. */
 .memory-figure:focus-visible .memory-photo {
   outline: 2px solid var(--memories-label);
   outline-offset: 4px;
 }
 
-/* Caption and date. The fixed height (room for two caption lines and the date) keeps the
-   photos' bottom edges in one line even if a caption wraps; longer captions are cut at two lines. */
-.memory-figure figcaption {
-  height: 4.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-top: 0.85rem;
-}
-
+/* The caption. Its fixed height (room for two lines) keeps the photos' bottom edges in one
+   line even if a caption wraps; a longer one would be cut at two lines. */
 .memory-caption {
+  box-sizing: content-box;
+  height: 2.3em;
+  margin-top: 0.85rem;
   display: -webkit-box;
   overflow: hidden;
   font-family: "Cormorant Garamond", Georgia, serif;
@@ -5867,14 +5857,6 @@ html.project-window-open {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-}
-
-.memory-date {
-  color: var(--memories-label);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
 }
 
 /* The progress line and the hint under the strip. */
@@ -5912,7 +5894,7 @@ html.project-window-open {
   visibility: hidden;
 }
 
-/* Touch screens see "swipe to wander"; a mouse or trackpad sees "drag to wander". */
+/* Touch screens see "Swipe to explore"; a mouse or trackpad sees "Drag to explore". */
 .memories-hint-pointer {
   display: none;
 }
