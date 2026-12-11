@@ -5688,12 +5688,8 @@ html.project-window-open {
   margin-inline: auto;
 }
 
-/* Heading on the left and the italic note on the right, sharing one bottom line. */
+/* The label and heading, with a steady gap down to the photo strip. */
 .memories-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-  align-items: end;
-  gap: 1.5rem 3rem;
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
@@ -5721,16 +5717,6 @@ html.project-window-open {
 .memories-title em {
   color: var(--memories-accent);
   font-style: italic;
-}
-
-.memories-note {
-  margin: 0;
-  color: var(--memories-muted);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.35;
 }
 
 /* The strip: its own sideways scroll area, full width. A trackpad or a touch swipe scrolls it
@@ -5951,18 +5937,10 @@ html.project-window-open {
   }
 }
 
-/* Phones: the note goes under the heading, and the photos are smaller so two or three show. */
+/* Phones: the photos are smaller so two or three show. */
 @media (max-width: 760px) {
   .memories-section {
     --memory-unit: 0.7rem;
-  }
-
-  .memories-intro {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .memories-note {
-    max-width: 24rem;
   }
 
   .memory-caption {
