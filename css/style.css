@@ -5473,7 +5473,7 @@ html.project-window-open {
 }
 
 /* ===== Memories (Home only): a warm photo strip ===== */
-/* This section is warm on purpose: cream and terracotta instead of the site's cool greys, and
+/* This section is warm on purpose: sand and terracotta instead of the site's cool greys, and
    its own fonts (Playfair Display, Cormorant Garamond and DM Sans, linked in index.html), which
    nothing else uses. Its top and bottom spacing come from .home-section, like every section.
    It spans the full window width so its background fills the band edge to edge; the heading
@@ -5484,12 +5484,14 @@ html.project-window-open {
        screens, nearest the centre, together with the is-tinted class;
      --memories-progress on the section, from 0 to 1, how far the strip is scrolled. */
 .memories-section {
-  /* Light mode colours. */
-  --memories-default: #f6ede2;
+  /* Light mode colours: a muted sand, like textured paper (the grain is ::before below).
+     The terracottas are deep enough to read on the sand and on every tint: the small label
+     and date lines at least 4.5:1, the large italic "I keep." at least 3.5:1. */
+  --memories-default: #e8ddcc;
   --memories-text: #3d2418;
   --memories-muted: rgb(61 36 24 / 74%);
-  --memories-label: #b5603a;
-  --memories-accent: #c4683f;
+  --memories-label: #87401f;
+  --memories-accent: #a14f2b;
   --memories-line: rgb(61 36 24 / 16%);
   --memories-shadow: rgb(61 36 24 / 14%);
   --memories-bg: var(--memories-default);
@@ -5497,11 +5499,32 @@ html.project-window-open {
      a 1366px window and grows with wider windows (1.17vw), so the strip still runs past the
      edge on big monitors instead of all six photos fitting with nothing left to drag. */
   --memory-unit: max(1rem, 1.17vw);
+  /* The grain layer below is positioned against this box, and isolation keeps its blend
+     inside the section (it mixes with this background only, nothing behind the page). */
+  position: relative;
+  isolation: isolate;
   background-color: var(--memories-bg);
   color: var(--memories-text);
   font-family: "DM Sans", var(--font-ui);
   /* The soft fade between tints when another photo is hovered. */
   transition: background-color 0.8s ease;
+}
+
+/* Paper grain: one static layer of SVG noise (feTurbulence, fractalNoise at 0.9) over the
+   background. The colour matrix turns the noise grey and light (about 80% white), so multiply
+   only adds fine darker specks instead of greying the sand. It never animates, ignores the
+   pointer and sits under the content (z-index -1 inside the isolated section), so the
+   background tint fades beneath it and the grain shows on every tint. */
+.memories-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.18;
+  pointer-events: none;
 }
 
 /* A photo is active: the background takes its tint. */
@@ -5510,7 +5533,7 @@ html.project-window-open {
 }
 
 /* Dark mode: a warm dark brown with cream text. The tints are mixed into the dark brown
-   (only 24% tint), so they read as deeper, darker versions and the cream text stays readable. */
+   (only 16% tint), so they read as deep, muted versions and the cream text stays readable. */
 :root[data-theme="dark"] .memories-section {
   --memories-default: #2a1d17;
   --memories-text: #f5e4d0;
@@ -5522,7 +5545,13 @@ html.project-window-open {
 }
 
 :root[data-theme="dark"] .memories-section.is-tinted {
-  --memories-bg: color-mix(in srgb, var(--memories-tint) 24%, #2a1d17);
+  --memories-bg: color-mix(in srgb, var(--memories-tint) 16%, #2a1d17);
+}
+
+/* The same grain in dark mode, much fainter and lightening (screen) instead of darkening. */
+:root[data-theme="dark"] .memories-section::before {
+  mix-blend-mode: screen;
+  opacity: 0.06;
 }
 
 .memories-inner {
@@ -5603,6 +5632,21 @@ html.project-window-open {
   margin: 0;
   padding: 1rem var(--site-gutter) 0.5rem;
   list-style: none;
+}
+
+/* Keep the photos out from under the right-edge page dots, as on the Projects track. Where the
+   dots show (900px and wider, taller than 540px; see .page-rail), the strip is cut off a little
+   before the right edge (1.25rem, or the side margin if that is smaller), so a photo sliding
+   past never runs under them, and the row ends on the hero's right edge (--hero-right-edge,
+   at least 1.75rem), so the last photo and its focus ring stop clear of the dots. */
+@media (min-width: 900px) and (min-height: 541px) {
+  .memories-strip {
+    clip-path: inset(0 min(1.25rem, var(--site-gutter)) 0 0);
+  }
+
+  .memories-track {
+    padding-inline-end: var(--hero-right-edge);
+  }
 }
 
 /* One photo. --w and --h on the item (in --memory-unit) set its frame, so each one has its
