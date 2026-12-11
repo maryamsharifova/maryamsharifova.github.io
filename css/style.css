@@ -3519,24 +3519,77 @@ b {
     var(--color-surface);
 }
 
+/* The avatar: my signature "Maryam" in a round copper-ringed badge. Its font size equals the
+   circle's width, so the signature inside is sized in em and always fills the same share of
+   the circle (also in the smaller phone circle). */
 .player-avatar {
   width: 5.6rem;
   height: 5.6rem;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  /* Clips the monogram image to the circle; the teal ring and glow are drawn outside it. */
+  /* Keeps the signature's long swashes inside the circle. */
   overflow: hidden;
-  background: linear-gradient(160deg, #2a7f99, #0f2430);
+  background: radial-gradient(circle at 50% 38%, #ffffff, #f1e4d8);
+  /* A 3px copper ring and a soft copper glow around it. */
   box-shadow:
-    0 0 0 3px rgb(56 196 222 / 55%),
-    0 0 1.35rem rgb(28 159 208 / 65%);
+    0 0 0 3px #b07a5a,
+    0 0 1.35rem rgb(176 122 90 / 45%);
+  font-size: 5.6rem;
 }
 
-/* My MS monogram fills the whole avatar circle. */
-.player-avatar img {
+/* "Maryam" in Allura, filled with a copper gradient, tilted -8deg and about 80% of the circle
+   wide. The small padding gives Allura's swashes room inside the gradient fill. */
+.player-signature {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  padding: 0.04em 0.08em 0.1em;
+  background: linear-gradient(100deg, #8f5536, #b07a5a);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-family: "Allura", cursive;
+  font-size: 0.235em;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-8deg);
+}
+
+:root[data-theme="dark"] .player-avatar {
+  background: radial-gradient(circle at 50% 38%, #3a2a20, #120d0a);
+}
+
+:root[data-theme="dark"] .player-signature {
+  background-image: linear-gradient(100deg, #f3dcc8, #d6a98c);
+}
+
+/* The signature writes itself once, left to right: main.js adds is-waiting (hidden behind a
+   clip from the right) and then is-written when the card comes into view, which slides the clip
+   open over 1.2s. The clip is in the signature's own tilted frame, so it follows the writing.
+   Without JavaScript, or with reduced motion, neither class is added and it simply shows. */
+.player-avatar.is-waiting .player-signature {
+  clip-path: inset(-20% 100% -20% -10%);
+}
+
+.player-avatar.is-written .player-signature {
+  animation: signature-write 1.2s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+
+@keyframes signature-write {
+  from {
+    clip-path: inset(-20% 100% -20% -10%);
+  }
+
+  to {
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-avatar .player-signature {
+    animation: none;
+    clip-path: none;
+  }
 }
 
 .player-identity h2,
@@ -4141,6 +4194,7 @@ a.contact-value:hover,
   .player-avatar {
     width: 4.6rem;
     height: 4.6rem;
+    font-size: 4.6rem;
   }
 
   /* A shorter slide on a phone (10px instead of 14px). */
@@ -6455,13 +6509,8 @@ body::before {
 }
 
 /* ----- Other fixed teal accents, in the section colour ----- */
-/* Resume: the avatar's ring, the skill pips, the timeline line and its lit dots. */
-[data-tone] .player-avatar {
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--tone) 60%, transparent),
-    0 0 1.35rem color-mix(in srgb, var(--tone) 55%, transparent);
-}
-
+/* Resume: the skill pips, the timeline line and its lit dots. (The avatar has its own copper
+   ring.) */
 [data-tone] .pip.is-filled {
   background: linear-gradient(90deg, var(--color-teal), var(--color-blue));
 }

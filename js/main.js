@@ -21,7 +21,8 @@
 //  12. Closing laptop at the end of Contact: the lid shuts as the page ends.
 //  13. Security lab: the "Phishing or legit?" email game.
 //  14. Memories (Home only): the warm photo strip.
-//  15. Home laptop intro (only on index.html):
+//  15. Player card signature: the avatar's signature writes itself once.
+//  16. Home laptop intro (only on index.html):
 //      a. constants for the balcony photo, perspective, laptop poses and timeline,
 //      b. the homepage copy on the screen and the dive into the hero (updateHeroScene),
 //      c. the typewriter line and the signature greeting,
@@ -1936,6 +1937,27 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   initializeMemories();
+
+  // ===== Player card signature (Resume) =====
+  // The signature in the avatar writes itself once when the card comes into view; the animation
+  // itself is in style.css. It waits for the Allura font, so it never writes in a fallback font.
+  // With reduced motion (or no IntersectionObserver) it is simply shown.
+  const initializeSignature = () => {
+    const avatars = document.querySelectorAll(".player-avatar");
+    if (!avatars.length || reducedMotion.matches || !("IntersectionObserver" in window)) return;
+    avatars.forEach((avatar) => avatar.classList.add("is-waiting"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-written");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.6 });
+    const fontReady = document.fonts?.load?.('1em "Allura"') ?? Promise.resolve();
+    fontReady.catch(() => {}).then(() => avatars.forEach((avatar) => observer.observe(avatar)));
+  };
+
+  initializeSignature();
 
 
   // ===== Home laptop intro =====

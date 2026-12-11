@@ -22,10 +22,10 @@
     <!-- Connect to the font host early so text appears in the right typeface sooner. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- One request for all four fonts: Fraunces (headings) and Source Serif 4 (body text),
-         both with their optical-size axis (opsz), plus Inter (interface text) and JetBrains Mono
-         (labels and code). display=swap shows text in a fallback font until each one loads. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+    <!-- One request for all five fonts: Fraunces (headings) and Source Serif 4 (body text),
+         both with their optical-size axis (opsz), plus Inter (interface text), JetBrains Mono
+         (labels and code) and Allura (the signature on the player card). display=swap shows text in a fallback font until each one loads. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <!-- main.js loads here in the head (not at the end of body) so a saved dark theme is applied
          before the first paint; the rest of the script waits for DOMContentLoaded. -->
@@ -53,7 +53,9 @@
 
       <!-- Game-style player card: avatar, my role, two toolkits and skill meters. -->
       <section class="player-card" aria-label="Player profile" data-reveal>
-        <div class="player-avatar" aria-hidden="true"><img src="images/avatar-ms.png" alt="" width="512" height="512"></div>
+        <!-- My signature "Maryam" in Allura (the intro signature's font), drawn in copper; main.js
+             lets it write itself once when the card comes into view. -->
+        <div class="player-avatar" role="img" aria-label="Maryam Sharifova"><span class="player-signature" aria-hidden="true">Maryam</span></div>
         <div class="player-identity">
           <h2>Maryam Sharifova</h2>
           <p class="player-class">COMPUTER ENGINEERING STUDENT · PRODUCT SECURITY INTERN</p>

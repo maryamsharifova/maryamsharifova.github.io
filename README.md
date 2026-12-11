@@ -22,7 +22,7 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
   4. Logic gates (`#p4`)
   5. Hour of AI (`#p5`)
   6. Line-following robot with LEGO EV3 (`#p6`)
-- **Resume** (`resume.html`): a game-style player card with my toolkits and skill levels, a **Timeline** of my current job at Bir ecosystem, my studies, my earlier internship at RAM Holding and my projects, my certifications (IELTS and SAT), my languages and a button that opens my PDF resume. The **Security lab** is at the end of this page (`resume.html#lab`). It is a "Phishing or legit?" game with six made-up emails where you check where each link really goes, and you get a score at the end. The Security lab has no page of its own. It appears on Home and on the Resume page.
+- **Resume** (`resume.html`): a game-style player card (with my signature, which writes itself in copper as the card comes into view), my toolkits and skill levels, a **Timeline** of my current job at Bir ecosystem, my studies, my earlier internship at RAM Holding and my projects, my certifications (IELTS and SAT), my languages and a button that opens my PDF resume. The **Security lab** is at the end of this page (`resume.html#lab`). It is a "Phishing or legit?" game with six made-up emails where you check where each link really goes, and you get a score at the end. The Security lab has no page of its own. It appears on Home and on the Resume page.
 - **Contact** (`contact.html`): a "Let's talk." heading and four contact cards for LinkedIn, GitHub, my location and my resume. At the bottom, a small laptop closes its lid as you reach the end of the page.
 
 ## Features
@@ -57,7 +57,6 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 └── images/
     ├── balcony-empty.jpg  # Home intro background: a balcony at night in Baku
     ├── hero-photo.jpg     # Hero photo: me at the Bir ecosystem office in Baku
-    ├── avatar-ms.png      # Resume player card avatar: my own MS monogram logo
     ├── monogram-navy.png  # Closing laptop's screen at the end of Contact: my own MS monogram logo (navy)
     ├── favicon.ico        # Favicon (16 and 32 px): my own MS monogram logo
     ├── favicon-32.png     # 32 px PNG favicon (MS monogram)
