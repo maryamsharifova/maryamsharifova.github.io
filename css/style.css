@@ -39,7 +39,9 @@
        and the project window (dialog)
    19. Security lab: the "Phishing or legit?" game
    20. Memories (Home only): the warm photo strip with its own fonts and colours
-   21. Short screens (phones held sideways), last so they win over the rules above
+   21. Short screens (phones held sideways), after the layout rules so they win over them
+   22. Section colours: each section's glows, accent colours, the shared base and paper grain
+       (one self-contained part at the very end)
 
    Most parts keep their own phone (max-width) and prefers-reduced-motion rules right after
    them, so everything about one part is in one place.
@@ -5920,4 +5922,260 @@ html.project-window-open {
   .lab-answer {
     min-height: 2.9rem;
   }
+}
+
+/* ===== Section colours: ambient glows (light) and dark luxe (dark) =====
+   Every section has its own pair of colours, set once here from its data-tone attribute (on
+   the section in index.html, on <main> of the separate pages, and on .portfolio-hero, so the
+   copy of the hero on the laptop screen carries it too):
+     --tone       the main colour       --tone-soft  the lighter shade
+     --tone-ink   a dark shade for small labels on the light page (at least 4.5:1)
+     --tone-deep  a shade for the large gradient words on the light page (at least 3:1)
+   The whole page shares one base (--color-page) with one fixed paper grain on top of it.
+   Behind each section, two large soft radial glows in its colours sit in opposite corners,
+   alternating from section to section; a mask fades them out before the section's top and
+   bottom edges, so neighbouring sections never meet at a line. Everything is a static
+   gradient: no blur, no backdrop-filter, no animation. Memories keeps its own sand design,
+   and the intro, buttons, photo frames, the Lab game's colours and the dark screenshot
+   windows are untouched. Removing this part (and the data-tone attributes) restores the
+   previous look. */
+[data-tone="home"] {
+  --tone: #7fa6c9;
+  --tone-soft: #a9c7e3;
+  --tone-ink: #305a7f;
+  --tone-deep: #3e72a1;
+}
+
+[data-tone="about"] {
+  --tone: #c98fa3;
+  --tone-soft: #e3b6c4;
+  --tone-ink: #893d57;
+  --tone-deep: #ae4d6f;
+}
+
+[data-tone="projects"] {
+  --tone: #3e5378;
+  --tone-soft: #7f93b8;
+  --tone-ink: #304364;
+  --tone-deep: #3b527b;
+}
+
+[data-tone="resume"] {
+  --tone: #b07a5a;
+  --tone-soft: #d6a98c;
+  --tone-ink: #6d4730;
+  --tone-deep: #8d5c3e;
+}
+
+[data-tone="lab"] {
+  --tone: #b5625e;
+  --tone-soft: #d9918c;
+  --tone-ink: #7b3734;
+  --tone-deep: #a14844;
+}
+
+[data-tone="contact"] {
+  --tone: #9aa3b0;
+  --tone-soft: #c3cad4;
+  --tone-ink: #4e5866;
+  --tone-deep: #637082;
+}
+
+/* The shared base and the grain tiles. The grain is SVG noise (feTurbulence) turned grey,
+   with its strength built in as the alpha (0.12 light, 0.07 dark): light mode uses light
+   noise that darkens with multiply, dark mode dark noise that lightens with screen, so each
+   adds fine specks without visibly shifting the base colour. */
+:root {
+  --color-page: #f6f4f1;
+  --hero-background: #f6f4f1;
+  --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0 0 0 0 0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --page-grain-blend: multiply;
+}
+
+:root[data-theme="dark"] {
+  --color-page: #0c0d12;
+  --hero-background: #0c0d12;
+  --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.6 0.6 0.6 0.6 0 -0.6 0.6 0.6 0.6 0 -0.6 0 0 0 0 0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --page-grain-blend: screen;
+}
+
+/* Glow strengths: main colour about 38% and lighter shade about 30% in light mode; 34% and
+   16% in dark mode. Small labels use the dark ink in light mode and the lighter shade in
+   dark mode. */
+[data-tone] {
+  --glow-main: color-mix(in srgb, var(--tone) 38%, transparent);
+  --glow-soft: color-mix(in srgb, var(--tone-soft) 30%, transparent);
+  --tone-label: var(--tone-ink);
+  /* Corner A: the main glow top left and the soft one bottom right. */
+  --glow-main-x: 14%;
+  --glow-soft-x: 86%;
+}
+
+:root[data-theme="dark"] [data-tone] {
+  --glow-main: color-mix(in srgb, var(--tone) 34%, transparent);
+  --glow-soft: color-mix(in srgb, var(--tone-soft) 16%, transparent);
+  --tone-label: var(--tone-soft);
+  /* Cards keep their dark style, with a very faint border tinted in the section colour. */
+  --color-border: color-mix(in srgb, var(--tone) 26%, #2d2d30);
+}
+
+/* Corner B (mirrored) for every other section: About, Resume, Contact. */
+[data-tone="about"],
+[data-tone="resume"],
+[data-tone="contact"] {
+  --glow-main-x: 86%;
+  --glow-soft-x: 14%;
+}
+
+/* Projects pins its stage and cuts it 1.25rem before the right edge (for the page dots), so
+   its right-hand glow sits further in and fades out before that cut. */
+[data-tone="projects"] {
+  --glow-soft-x: 72%;
+}
+
+/* The page itself is the plain base (on <html>); <body> stays clear so the grain and glow
+   layers below, which sit under the content, are not covered by it. */
+body {
+  background: transparent;
+}
+
+/* One paper grain for the whole page, fixed to the window. z-index -1 keeps it under all the
+   content; sections with a solid background of their own (the intro photo, Memories) cover it. */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-image: var(--page-grain);
+  background-size: 220px 220px;
+  mix-blend-mode: var(--page-grain-blend);
+  content: "";
+  pointer-events: none;
+}
+
+/* The glow layer. It spans the full window width (the sections themselves have the content
+   width), lies under the grain (z-index -2) and fades out over the first and last 10rem (or
+   22% of a short section). Each ellipse fades to transparent at 70% of its size, so neither
+   glow reaches the screen edges hard. Projects carries it on its pinned stage instead, so the
+   glows stay put while the cards slide. */
+[data-tone]:not(.portfolio-hero, .projects-page) {
+  position: relative;
+}
+
+[data-tone]:not(.portfolio-hero, .projects-page)::before,
+[data-tone] .projects-pin::before {
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  background:
+    radial-gradient(ellipse 34vw 55vh at var(--glow-main-x) min(32%, 38vh), var(--glow-main), transparent 70%),
+    radial-gradient(ellipse 30vw 55vh at var(--glow-soft-x) calc(100% - min(32%, 38vh)), var(--glow-soft), transparent 70%);
+  mask-image: linear-gradient(to bottom, transparent, #000 min(10rem, 22%), #000 calc(100% - min(10rem, 22%)), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* The pinned stage needs a positioning box for its glow when it is not sticky (phones). */
+[data-tone] .projects-pin {
+  position: relative;
+}
+
+.projects-page.has-horizontal-scroll[data-tone] .projects-pin {
+  position: sticky;
+}
+
+/* A section inside another one (the Security lab inside resume.html) lays the base colour
+   under its own glows, so the outer section's colours do not mix into it; the mask still
+   fades it softly into the outer section. */
+[data-tone] [data-tone]:not(.portfolio-hero)::before {
+  background:
+    radial-gradient(ellipse 34vw 55vh at var(--glow-main-x) min(32%, 38vh), var(--glow-main), transparent 70%),
+    radial-gradient(ellipse 30vw 55vh at var(--glow-soft-x) calc(100% - min(32%, 38vh)), var(--glow-soft), transparent 70%),
+    var(--color-page);
+}
+
+/* Home: the hero has its own solid background (it is also drawn on the laptop screen), so the
+   grain is part of that background, blended the same way as the page grain, and its two
+   glows are the steel blue pair. The intro's night sky fades out into this same base, so the
+   dive ends on the hero with no edge. The fade at the hero's foot carries the grain too, so
+   the hero runs into About without a change of texture. */
+.portfolio-hero[data-tone] {
+  background-color: var(--hero-background);
+  background-image: var(--page-grain);
+  background-size: 220px 220px;
+  background-blend-mode: var(--page-grain-blend);
+}
+
+.portfolio-hero[data-tone] .hero-atmosphere {
+  background:
+    radial-gradient(ellipse at 15% 28%, var(--glow-main), transparent 42%),
+    radial-gradient(ellipse at 82% 55%, var(--glow-soft), transparent 44%),
+    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: auto, auto, 42px 42px, 42px 42px;
+  background-position: center;
+}
+
+.portfolio-hero[data-tone]::after {
+  background-color: var(--hero-background);
+  background-image: var(--page-grain);
+  background-size: 220px 220px;
+  background-blend-mode: var(--page-grain-blend);
+  mask-image: linear-gradient(to bottom, transparent, #000 92%);
+}
+
+/* Section labels ("03 · RESUME", the hero's "PRODUCT SECURITY · BAKU", the contact card
+   labels) in the section's colour. */
+/* (The hero label's longer selector outweighs the light-mode teal text rule near the top of
+   this file.) */
+:root [data-tone] .eyebrow,
+:root .portfolio-hero[data-tone] .hero-copy p.hero-eyebrow {
+  color: var(--tone-label);
+}
+
+/* The gradient words in the headings ("builder.", "built.", "education.", "legit?",
+   "Sharifova", "Let's talk.") and the Resume scores: from the heading colour into the
+   section's own shades. */
+[data-tone] .gradient-text,
+.portfolio-hero[data-tone] .hero-title .gradient-text {
+  background-image: linear-gradient(110deg, var(--color-gradient-start), var(--tone-ink) 45%, var(--tone-deep));
+}
+
+:root[data-theme="dark"] [data-tone] .gradient-text,
+:root[data-theme="dark"] .portfolio-hero[data-tone] .hero-title .gradient-text {
+  background-image: linear-gradient(110deg, #eef0f4 4%, var(--tone-soft) 50%, var(--tone-soft));
+}
+
+/* "Let's talk." keeps its wide gradient that slides on hover, in the Contact colours. */
+:root [data-tone] .talk-link.gradient-text,
+:root:not([data-theme="dark"]) [data-tone] .talk-link.gradient-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-gradient-start) 0%,
+    var(--tone-ink) 22%,
+    var(--tone-deep) 40%,
+    var(--tone-ink) 58%,
+    var(--color-gradient-start) 80%,
+    var(--tone-ink) 100%
+  );
+}
+
+:root[data-theme="dark"] [data-tone] .talk-link.gradient-text {
+  background-image: linear-gradient(
+    100deg,
+    #eef0f4 0%,
+    var(--tone-soft) 22%,
+    var(--tone) 40%,
+    var(--tone-soft) 58%,
+    #eef0f4 80%,
+    var(--tone-soft) 100%
+  );
+}
+
+/* Dark luxe headings. :where() gives this no weight, so any heading with a colour of its own
+   (the dark windows, the Lab game) keeps it. */
+:where(:root[data-theme="dark"] [data-tone]) :where(h1, h2, h3) {
+  color: #eef0f4;
 }

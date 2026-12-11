@@ -34,7 +34,7 @@
   <body>
     <!-- Main content, styled like a game profile: player card, missions, certifications and the
          Security lab. Elements with data-reveal are faded in by main.js as they scroll into view. -->
-    <main class="page-content resume-page">
+    <main class="page-content resume-page" data-tone="resume">
       <!-- Section label, heading and a button that opens my PDF resume in a new tab.
            data-magnetic makes main.js pull the button slightly toward the pointer. -->
       <section class="page-intro resume-intro" aria-labelledby="resume-title">
@@ -202,7 +202,7 @@
 
       <!-- ===== Security lab: the "Phishing or legit?" game. The same markup is on index.html and
            resume.html; main.js (initializeSecurityLab) fills in the emails and runs the game. ===== -->
-      <section id="lab" class="lab-page" aria-labelledby="lab-title">
+      <section id="lab" class="lab-page" aria-labelledby="lab-title" data-tone="lab">
         <!-- Section label, heading and the one-line instructions, like the other sections. -->
         <div class="page-intro lab-intro">
           <p class="eyebrow" data-reveal>04 · SECURITY LAB</p>

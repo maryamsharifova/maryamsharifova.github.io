@@ -258,7 +258,7 @@
            when the zoom ends it is the normal full-size hero with id "home". -->
       <section class="portfolio-hero-section" id="home" aria-label="Portfolio home">
         <div class="portfolio-hero-frame">
-          <div class="portfolio-hero">
+          <div class="portfolio-hero" data-tone="home">
             <!-- The hero backdrop: a faint grid and two soft blue glows behind the content. -->
             <div class="hero-atmosphere" aria-hidden="true"></div>
 
@@ -324,7 +324,7 @@
       </section>
 
       <!-- ===== About: the same content as about.html, so its styles and scripts apply unchanged. ===== -->
-      <section id="about" class="page-content about-page home-section">
+      <section id="about" class="page-content about-page home-section" data-tone="about">
         <!-- Intro heading sets the theme for the biography below. -->
         <section class="page-intro about-intro" aria-labelledby="about-title">
           <p class="eyebrow" data-reveal>01 · ABOUT</p>
@@ -358,7 +358,7 @@
       </section>
 
       <!-- ===== Projects: the same content as projects.html, so its styles and scripts apply unchanged. ===== -->
-      <section id="projects" class="projects-page home-section">
+      <section id="projects" class="projects-page home-section" data-tone="projects">
         <!-- On wide, tall screens main.js pins this track and slides the six cards sideways as the
              page scrolls; on small screens or with reduced motion they simply stack. -->
         <section class="projects-track" aria-labelledby="projects-title">
@@ -578,7 +578,7 @@
       </section>
 
       <!-- ===== Resume: the same content as resume.html, so its styles and scripts apply unchanged. ===== -->
-      <section id="resume" class="page-content resume-page home-section">
+      <section id="resume" class="page-content resume-page home-section" data-tone="resume">
         <!-- Section label, heading and a button that opens my PDF resume in a new tab.
              data-magnetic makes main.js pull the button slightly toward the pointer. -->
         <section class="page-intro resume-intro" aria-labelledby="resume-title">
@@ -748,7 +748,7 @@
 
       <!-- ===== Security lab: the "Phishing or legit?" game. The same markup is on index.html and
            resume.html; main.js (initializeSecurityLab) fills in the emails and runs the game. ===== -->
-      <section id="lab" class="page-content lab-page home-section" aria-labelledby="lab-title">
+      <section id="lab" class="page-content lab-page home-section" aria-labelledby="lab-title" data-tone="lab">
         <!-- Section label, heading and the one-line instructions, like the other sections. -->
         <div class="page-intro lab-intro">
           <p class="eyebrow" data-reveal>04 · SECURITY LAB</p>
@@ -942,7 +942,7 @@
       </section>
 
       <!-- ===== Contact: the same content as contact.html, so its styles and scripts apply unchanged. ===== -->
-      <section id="contact" class="page-content contact-page home-section">
+      <section id="contact" class="page-content contact-page home-section" data-tone="contact">
         <!-- Intro heading with the gradient "Let's talk." text. -->
         <section class="page-intro contact-intro" aria-labelledby="contact-title">
           <p class="eyebrow" data-reveal>06 · CONTACT</p>

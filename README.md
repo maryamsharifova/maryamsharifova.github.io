@@ -28,6 +28,7 @@ Live site: [https://maryamsharifova.github.io](https://maryamsharifova.github.io
 ## Features
 
 - **Light and dark mode.** Every visitor starts in light mode. The sun/moon button switches to dark mode, and the browser remembers the choice for the next visit.
+- **Section colours.** Each section has its own pair of colours (steel blue for Home, dusty rose for About, navy for Projects, copper for Resume, oxblood for the Security lab, graphite for Contact) that tint its label, its gradient heading word and two soft glows behind it, over one warm base with a fine paper grain. Light mode is a bright "ambient glow" look and dark mode a near-black "dark luxe" look. All of it is in the last part of `style.css`, driven by a `data-tone` attribute on each section.
 - **Floating navigation** with links to every page, the Security lab, Memories and the theme button, plus small page dots on the right edge. Home has its own section links, and the other pages get the same navigation from `main.js`.
 - **Footer** on every page with the copyright line, my GitHub profile and a link to this site's code.
 - **Responsive layouts** for phones, tablets and desktops, in portrait and landscape. On small or short screens the project cards stack instead of sliding sideways.
