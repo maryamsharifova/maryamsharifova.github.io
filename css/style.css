@@ -40,8 +40,8 @@
    19. Security lab: the "Phishing or legit?" game
    20. Memories (Home only): the warm photo strip with its own fonts and colours
    21. Short screens (phones held sideways), after the layout rules so they win over them
-   22. Section colours: each section's glows, accent colours, the shared base and paper grain
-       (one self-contained part at the very end)
+   22. Section colours: each section's glows, accent colours, the shared base and paper grain,
+       and the loops that pause while the Home intro plays (one self-contained part at the very end)
 
    Most parts keep their own phone (max-width) and prefers-reduced-motion rules right after
    them, so everything about one part is in one place.
@@ -6097,22 +6097,22 @@ html.project-window-open {
   --tone-lift: #9aa3b0;
 }
 
-/* The shared base and the grain tiles. The grain is SVG noise (feTurbulence) turned grey,
-   with its strength built in as the alpha (0.12 light, 0.07 dark): light mode uses light
-   noise that darkens with multiply, dark mode dark noise that lightens with screen, so each
-   adds fine specks without visibly shifting the base colour. */
+/* The shared base and the grain tiles. The grain is fine noise in small PNG tiles
+   (images/grain-*.png, 220px, with @2x versions for sharp screens), drawn with no blend mode,
+   so the browser never has to blend it with everything behind it. Each tile holds its
+   strength in its alpha: light mode is black specks (at most 12%), dark mode white specks
+   (at most 7%). They were made from the earlier SVG noise (feTurbulence) so that plain
+   drawing gives the same result its multiply (light) and screen (dark) blending gave. */
 :root {
   --color-page: #f6f4f1;
   --hero-background: #f6f4f1;
-  --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0.6 0.6 0.6 0 -0.1 0 0 0 0 0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --page-grain-blend: multiply;
+  --page-grain: -webkit-image-set(url("../images/grain-light.png") 1x, url("../images/grain-light@2x.png") 2x);
 }
 
 :root[data-theme="dark"] {
   --color-page: #0c0d12;
   --hero-background: #0c0d12;
-  --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.6 0.6 0.6 0.6 0 -0.6 0.6 0.6 0.6 0 -0.6 0 0 0 0 0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --page-grain-blend: screen;
+  --page-grain: -webkit-image-set(url("../images/grain-dark.png") 1x, url("../images/grain-dark@2x.png") 2x);
 }
 
 /* Glows and accents for each section.
@@ -6191,7 +6191,6 @@ body::before {
   inset: 0;
   background-image: var(--page-grain);
   background-size: 220px 220px;
-  mix-blend-mode: var(--page-grain-blend);
   content: "";
   pointer-events: none;
 }
@@ -6305,7 +6304,6 @@ body::before {
   background-color: var(--hero-background);
   background-image: var(--page-grain);
   background-size: 220px 220px;
-  background-blend-mode: var(--page-grain-blend);
 }
 
 .portfolio-hero[data-tone] .hero-atmosphere::before,
@@ -6336,7 +6334,6 @@ body::before {
   background-color: var(--hero-background);
   background-image: var(--page-grain);
   background-size: 220px 220px;
-  background-blend-mode: var(--page-grain-blend);
   mask-image: linear-gradient(to bottom, transparent, #000 92%);
 }
 
@@ -6507,4 +6504,30 @@ body::before {
 
 :root[data-theme="dark"] [data-tone] :is(.mail-avatar, .lab-rank, .mail-link) {
   color: var(--tone-soft);
+}
+
+/* ----- While the Home intro plays ----- */
+/* main.js sets is-intro on <html> while the laptop intro is on screen (until the dive has
+   landed on the hero). Everything below the hero is then out of sight, so its looping
+   animations stand still: the section glows, the Memories and Projects glows, the closing
+   laptop's aurora and the project previews. The hero's own two glows (on the real hero and
+   on its copy on the laptop screen) pause too; both pause and resume together, so the two
+   stay identical for the hand-over. Paused animations keep their place, so nothing jumps
+   when they resume. */
+.is-intro [data-tone]::before,
+.is-intro [data-tone]::after,
+.is-intro [data-tone] .projects-track::before,
+.is-intro .memories-glows::before,
+.is-intro .memories-glows::after,
+.is-intro .closing-screen::before,
+.is-intro .closing-screen::after,
+.is-intro .hero-atmosphere::before,
+.is-intro .hero-atmosphere::after,
+.is-intro .waveform-bars span,
+.is-intro .network-link,
+.is-intro .plant-scan-line,
+.is-intro .code-block,
+.is-intro .certificate-chip,
+.is-intro .robot-track-dash {
+  animation-play-state: paused !important;
 }

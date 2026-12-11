@@ -2340,10 +2340,21 @@ document.addEventListener("DOMContentLoaded", () => {
     return corner;
   });
 
+  // is-intro on <html> while the intro is on screen (until the dive lands on the hero). style.css
+  // pauses the looping animations below the hero then (they are out of sight). Changed only
+  // when the state really changes.
+  let introRunning = null;
+  const setIntroRunning = (running) => {
+    if (running === introRunning) return;
+    introRunning = running;
+    document.documentElement.classList.toggle("is-intro", running);
+  };
+
   // Restore the screen window to normal page flow after the dive has passed: the hero frame
   // loses every inline style and class the dive gave it, so it is the ordinary page section.
   // The "is-current" class also tells the shared UI to show the dots.
   const showHeroInPage = () => {
+    setIntroRunning(false);
     heroSection.classList.add("is-current");
     heroFrame.classList.remove("is-active", "is-fullscreen");
     heroFrame.style.removeProperty("position");
@@ -2382,6 +2393,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Still in the intro: the hero frame becomes a fixed layer drawn over the laptop, and the
     // nav and dots stay hidden.
+    setIntroRunning(true);
     heroSection.classList.remove("is-current");
     floatingNav.classList.remove("is-visible");
     heroFrame.classList.add("is-active");
