@@ -1,1 +1,6 @@
 .vscode/
+
+# Chat exports saved in the project root (date-named, e.g. 2026-12-11-....md / .txt).
+# They are notes, not part of the site. README.md does not match this pattern.
+/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md
+/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.txt
