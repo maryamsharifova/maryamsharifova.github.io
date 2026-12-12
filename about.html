@@ -41,7 +41,7 @@
         <h1 class="page-title gradient-text" id="about-title" data-reveal>Student, intern, builder.</h1>
       </section>
 
-      <!-- Bio and skill chips use the full content width. -->
+      <!-- Bio and skill chips, then the "Play to meet me" mini-game below them. -->
       <section class="about-overview" aria-label="About Maryam">
         <div class="about-copy" data-reveal>
           <p>I study Computer Engineering at ADA University, and I'm not there just to pass courses. I use every class, team project and lab session to build skills I can actually use, from wiring circuits to programming robots.</p>
@@ -63,6 +63,185 @@
             <li>Git</li>
             <li>Linux</li>
           </ul>
+        </div>
+
+        <!-- ===== About mini-game: "Play to meet me" =====
+             A short pentest simulation in four stages: catch a request in a proxy, change a Base64
+             cookie, brute-force a locker PIN, then write the report. It is all pretend and runs only
+             in the page (no network requests). main.js runs it ("About mini-game") and style.css
+             styles it ("About mini-game"). The same block is in about.html and index.html. -->
+        <div class="pg" data-pentest-game data-reveal>
+          <p class="pg-kicker">PLAY TO MEET ME</p>
+          <div class="pg-panel">
+            <!-- Top bar: the four stages (current one orange, finished ones green) and the timer. -->
+            <div class="pg-topbar">
+              <ol class="pg-stages" aria-label="Game stages">
+                <li data-stage-label="proxy">1 · PROXY</li>
+                <li data-stage-label="decoder">2 · DECODER</li>
+                <li data-stage-label="intruder">3 · INTRUDER</li>
+                <li data-stage-label="report">REPORT</li>
+              </ol>
+              <span class="pg-timer"><span class="sr-only">Time </span><span data-pg-timer>00:00</span></span>
+            </div>
+
+            <!-- Stage 1 · PROXY: chips slide through the lane; catch the door request in the window. -->
+            <section class="pg-stage" data-stage="proxy" aria-labelledby="pg-proxy-title">
+              <h3 class="pg-title" id="pg-proxy-title" tabindex="-1">Catch the door's request.</h3>
+              <p class="pg-text">Your browser is talking to the campus server. Somewhere in this traffic is the request that asks door A-101 to open. Click Intercept (or the request itself) the moment it's inside the window.</p>
+              <div class="pg-lane" data-pg-lane>
+                <div class="pg-window" aria-hidden="true"><span>INTERCEPT WINDOW</span></div>
+                <!-- main.js adds the request chips here. They are not in the Tab order (they move);
+                     keyboard users press Intercept instead. -->
+                <div class="pg-chips" data-pg-chips></div>
+              </div>
+              <div class="pg-actions">
+                <button class="pg-btn pg-btn-hot" type="button" data-pg-intercept>Intercept</button>
+                <span class="pg-counter">Wrong catches: <strong data-pg-wrong>0</strong></span>
+              </div>
+              <p class="pg-msg" role="status" data-pg-msg="proxy"></p>
+            </section>
+
+            <!-- Stage 2 · DECODER: move the badge cookie into the decoder, change the role, put it back. -->
+            <section class="pg-stage" data-stage="decoder" aria-labelledby="pg-decoder-title" hidden>
+              <h3 class="pg-title" id="pg-decoder-title" tabindex="-1">The badge is just encoded.</h3>
+              <p class="pg-text">The server decides who you are from the badge cookie. It looks like gibberish, but it's only Base64. Drag it into the Decoder (or tap it), change it, and put it back.</p>
+              <!-- The five steps of this stage; main.js highlights the current one. -->
+              <ol class="pg-steps" aria-label="Steps">
+                <li data-step="decode"><span>1</span> Decode</li>
+                <li data-step="edit"><span>2</span> Edit</li>
+                <li data-step="encode"><span>3</span> Encode</li>
+                <li data-step="putback"><span>4</span> Put back</li>
+                <li data-step="forward"><span>5</span> Forward</li>
+              </ol>
+              <div class="pg-decoder-grid">
+                <!-- The held request. The cookie value is a token that can be dragged or tapped. -->
+                <div class="pg-card pg-request">
+                  <p class="pg-card-label">REQUEST · HELD BY THE PROXY</p>
+                  <div class="pg-code">
+                    <span class="pg-code-line"><span class="pg-method">POST</span> /api/door/open HTTP/1.1</span>
+                    <span class="pg-code-line">Host: building-a.ada.local</span>
+                    <span class="pg-code-line pg-cookie-line">Cookie: badge=<span class="pg-slot" data-pg-slot="request"></span></span>
+                    <span class="pg-code-line pg-code-gap">{ "door": "A-101" }</span>
+                  </div>
+                  <div class="pg-actions">
+                    <button class="pg-btn pg-btn-small" type="button" data-pg-send>Send to Decoder</button>
+                    <button class="pg-btn pg-btn-hot" type="button" data-pg-forward>Forward</button>
+                  </div>
+                  <p class="pg-response" role="status" data-pg-response></p>
+                </div>
+
+                <!-- The decoder: drop the token here, decode, edit, encode. -->
+                <div class="pg-card pg-decoder">
+                  <p class="pg-card-label">DECODER</p>
+                  <div class="pg-drop" data-pg-slot="decoder">
+                    <span class="pg-drop-hint">Drop the cookie here</span>
+                  </div>
+                  <div class="pg-actions">
+                    <button class="pg-btn pg-btn-small" type="button" data-pg-decode>Decode Base64</button>
+                    <button class="pg-btn pg-btn-small" type="button" data-pg-encode>Encode Base64</button>
+                  </div>
+                  <label class="pg-field-label" for="pg-field">Decoded text (editable)</label>
+                  <input class="pg-field" id="pg-field" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-pg-field>
+                  <p class="pg-result" role="status" data-pg-result></p>
+                  <button class="pg-btn pg-btn-small" type="button" data-pg-putback>Put back in request</button>
+                </div>
+
+                <!-- The door: two panels that slide apart, a status light and DENIED/GRANTED. -->
+                <div class="pg-card pg-door-card">
+                  <p class="pg-card-label">DOOR A-101</p>
+                  <div class="pg-door" data-pg-door>
+                    <span class="pg-door-glow" aria-hidden="true"></span>
+                    <span class="pg-door-panel pg-door-left" aria-hidden="true"></span>
+                    <span class="pg-door-panel pg-door-right" aria-hidden="true"></span>
+                  </div>
+                  <p class="pg-door-status"><span class="pg-light" aria-hidden="true"></span><span data-pg-door-status>DENIED</span></p>
+                  <button class="pg-btn pg-btn-ok" type="button" data-pg-walk hidden>Walk in →</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Stage 3 · INTRUDER: run 1,000 PIN guesses, find the odd response, type the PIN. -->
+            <section class="pg-stage" data-stage="intruder" aria-labelledby="pg-intruder-title" hidden>
+              <h3 class="pg-title" id="pg-intruder-title" tabindex="-1">Maryam's locker has a 3-digit PIN.</h3>
+              <p class="pg-text">1,000 combinations, and the server never slows you down. Run the attack, then find the one response that looks different. <span class="pg-tip">(Tip: click a column header to sort.)</span></p>
+              <div class="pg-intruder-grid">
+                <div class="pg-card pg-intruder">
+                  <p class="pg-card-label">INTRUDER</p>
+                  <p class="pg-code pg-code-one"><span class="pg-method">POST</span> /api/locker/unlock · pin=<span class="pg-marker">§000§</span></p>
+                  <div class="pg-actions">
+                    <button class="pg-btn pg-btn-hot" type="button" data-pg-attack>Start attack</button>
+                  </div>
+                  <div class="pg-progress" aria-hidden="true"><span data-pg-progress></span></div>
+                  <div class="pg-table-wrap">
+                    <table class="pg-table">
+                      <caption class="sr-only">Attack results</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col"><button type="button" data-pg-sort="index">#</button></th>
+                          <th scope="col"><button type="button" data-pg-sort="pin">Payload</button></th>
+                          <th scope="col"><button type="button" data-pg-sort="status">Status</button></th>
+                          <th scope="col"><button type="button" data-pg-sort="length">Length</button></th>
+                        </tr>
+                      </thead>
+                      <tbody data-pg-rows></tbody>
+                    </table>
+                  </div>
+                  <p class="pg-msg" role="status" data-pg-msg="intruder"></p>
+                </div>
+
+                <!-- The locker keypad. -->
+                <div class="pg-card pg-locker" data-pg-locker>
+                  <p class="pg-card-label">LOCKER · M.SHARIFOVA</p>
+                  <p class="pg-pin" aria-live="polite"><span class="sr-only">PIN entered: </span><span data-pg-pin>_ _ _</span></p>
+                  <div class="pg-keypad" role="group" aria-label="Keypad">
+                    <button type="button" data-key="1">1</button>
+                    <button type="button" data-key="2">2</button>
+                    <button type="button" data-key="3">3</button>
+                    <button type="button" data-key="4">4</button>
+                    <button type="button" data-key="5">5</button>
+                    <button type="button" data-key="6">6</button>
+                    <button type="button" data-key="7">7</button>
+                    <button type="button" data-key="8">8</button>
+                    <button type="button" data-key="9">9</button>
+                    <button type="button" data-key="C" aria-label="Clear">C</button>
+                    <button type="button" data-key="0">0</button>
+                    <button type="button" data-key="OK">OK</button>
+                  </div>
+                  <p class="pg-locker-status" role="status" data-pg-locker-status>LOCKED</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Locker open: four cards about me; open all four to write the report. -->
+            <section class="pg-stage" data-stage="locker" aria-labelledby="pg-locker-title" hidden>
+              <h3 class="pg-title" id="pg-locker-title" tabindex="-1">The locker is open.</h3>
+              <div class="pg-items">
+                <button class="pg-item" type="button" data-item="0"><span class="pg-item-kicker">WHERE I STUDY</span><span class="pg-item-name">ADA University</span></button>
+                <button class="pg-item" type="button" data-item="1"><span class="pg-item-kicker">WHAT I DO</span><span class="pg-item-name">Work badge</span></button>
+                <button class="pg-item" type="button" data-item="2"><span class="pg-item-kicker">WHAT I RESEARCH</span><span class="pg-item-name">Research notes</span></button>
+                <button class="pg-item" type="button" data-item="3"><span class="pg-item-kicker">HOW I LEARN</span><span class="pg-item-name">Lab notebook</span></button>
+              </div>
+              <p class="pg-item-text" aria-live="polite" data-pg-item-text>Open each item to read it.</p>
+              <button class="pg-btn pg-btn-hot" type="button" data-pg-to-report disabled>Write the report →</button>
+            </section>
+
+            <!-- Report: rank, time, findings typed out, then submit and play again. -->
+            <section class="pg-stage" data-stage="report" aria-labelledby="pg-report-title" hidden>
+              <h3 class="pg-title" id="pg-report-title" tabindex="-1">Every pentest ends with a report.</h3>
+              <p class="pg-rank" data-pg-rank></p>
+              <div class="pg-card pg-report">
+                <!-- main.js types the two findings out here (the full text is also given to screen readers). -->
+                <div class="pg-findings" data-pg-findings aria-hidden="true"></div>
+                <div class="sr-only" data-pg-findings-sr></div>
+                <p class="pg-stamp" data-pg-stamp hidden>REPORTED · NOT EXPLOITED</p>
+              </div>
+              <div class="pg-actions">
+                <button class="pg-btn pg-btn-ok" type="button" data-pg-submit>Submit report</button>
+                <button class="pg-btn" type="button" data-pg-again>Play again</button>
+              </div>
+              <p class="pg-msg" role="status" data-pg-msg="report"></p>
+            </section>
+          </div>
         </div>
       </section>
     </main>

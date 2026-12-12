@@ -31,7 +31,7 @@
    11. Page headings, shared footer and keyboard focus ring
    12. Intro: responsive rules and reduced motion
    13. Part 2: scroll reveals, spotlight cards, page rail, toasts, custom cursor, hero effects
-   14. Part 3: About page
+   14. Part 3: About page, then the About mini-game ("Play to meet me")
    15. Part 4: project cards and their animated demos
    16. Resume (player card, missions, certificates) and Contact
    17. Closing laptop at the end of Contact, then the Resume and Contact phone rules
@@ -2889,6 +2889,973 @@ b {
 /* Reduced motion: no hover lift on skills. */
 @media (prefers-reduced-motion: reduce) {
   .skill-list li {
+    transition: none;
+  }
+}
+
+/* ===== About mini-game: "Play to meet me" =====
+   A pentest simulation in four stages under the About bio (markup in about.html and index.html,
+   behaviour in main.js "About mini-game"). Everything is prefixed pg-.
+   Colours: orange for the proxy and attack parts, green for success, red for errors. In dark
+   mode they are used as given; in light mode small text uses deeper shades (--pg-*-ink) so it
+   stays readable on the light panels. Panels follow the site's cards: light frosted white in
+   light mode, the dark surface with a faint border in the section colour in dark mode. No
+   backdrop-filter. Motion (sliding chips, shakes, the door, flying cards) is off or calmer
+   with reduced motion (end of this part). */
+.pg {
+  --pg-hot: #ff7a3d;
+  --pg-ok: #5fd38a;
+  --pg-bad: #e5484d;
+  --pg-hot-ink: #b4431a;
+  --pg-ok-ink: #157f3d;
+  --pg-bad-ink: #b42318;
+  --pg-panel: rgb(255 255 255 / 55%);
+  --pg-panel-border: rgb(255 255 255 / 85%);
+  --pg-card: rgb(255 255 255 / 60%);
+  --pg-card-border: color-mix(in srgb, var(--tone, #888) 22%, transparent);
+  --pg-inset: rgb(20 22 28 / 5%);
+  --pg-shadow: 0 10px 30px color-mix(in srgb, var(--tone, #888) 12%, transparent);
+  max-width: 64rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+:root[data-theme="dark"] .pg {
+  --pg-hot-ink: #ff7a3d;
+  --pg-ok-ink: #5fd38a;
+  --pg-bad-ink: #ff6b6b;
+  --pg-panel: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  --pg-panel-border: color-mix(in srgb, var(--tone, #888) 30%, transparent);
+  --pg-card: rgb(255 255 255 / 3.5%);
+  --pg-card-border: rgb(255 255 255 / 9%);
+  --pg-inset: rgb(0 0 0 / 28%);
+  --pg-shadow: 0 14px 34px rgb(0 0 0 / 35%);
+}
+
+/* The small label above the game. */
+.pg-kicker {
+  margin: 0 0 0.8rem;
+  color: var(--color-teal);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+
+.pg-panel {
+  padding: clamp(1rem, 2.6vw, 1.75rem);
+  border: 1px solid var(--pg-panel-border);
+  border-radius: 1.25rem;
+  background: var(--pg-panel);
+  box-shadow: var(--pg-shadow);
+}
+
+/* ----- Top bar: stages and timer ----- */
+.pg-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.pg-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-stages li {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.pg-stages li.is-current {
+  border-color: var(--pg-hot);
+  background: color-mix(in srgb, var(--pg-hot) 14%, transparent);
+  color: var(--pg-hot-ink);
+}
+
+.pg-stages li.is-done {
+  border-color: var(--pg-ok);
+  background: color-mix(in srgb, var(--pg-ok) 14%, transparent);
+  color: var(--pg-ok-ink);
+}
+
+.pg-timer {
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- Stages, text and shared pieces ----- */
+.pg-stage[hidden] {
+  display: none;
+}
+
+.pg-title {
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-weight: 600;
+  outline: none;
+}
+
+.pg-text {
+  max-width: 46rem;
+  margin: 0 0 1.1rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.pg-tip {
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.pg-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 0.9rem;
+  background: var(--pg-card);
+}
+
+.pg-card-label {
+  margin: 0 0 0.7rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+}
+
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.pg-counter {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.pg-msg,
+.pg-response,
+.pg-result {
+  min-height: 1.4em;
+  /* Keeps the line break before the "// admin worked too" note. */
+  white-space: pre-line;
+  margin: 0.8rem 0 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.pg .is-ok {
+  color: var(--pg-ok-ink);
+}
+
+.pg .is-bad {
+  color: var(--pg-bad-ink);
+}
+
+.pg .is-hot {
+  color: var(--pg-hot-ink);
+}
+
+/* Buttons: real buttons, a pill like the rest of the site, with a clear focus ring. */
+.pg-btn {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 999px;
+  background: var(--pg-card);
+  color: var(--color-text);
+  font: 500 0.86rem var(--font-ui);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.pg-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+.pg-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pg-btn-small {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+}
+
+.pg-btn-hot {
+  border-color: var(--pg-hot);
+  background: var(--pg-hot);
+  color: #1a0d06;
+  font-weight: 600;
+}
+
+.pg-btn-hot:hover:not(:disabled) {
+  border-color: var(--pg-hot);
+  background: color-mix(in srgb, var(--pg-hot) 85%, #fff);
+}
+
+.pg-btn-ok {
+  border-color: var(--pg-ok);
+  background: var(--pg-ok);
+  color: #06210f;
+  font-weight: 600;
+}
+
+.pg-btn-ok:hover:not(:disabled) {
+  border-color: var(--pg-ok);
+  background: color-mix(in srgb, var(--pg-ok) 85%, #fff);
+}
+
+.pg :is(button, input):focus-visible {
+  outline: 2px solid var(--pg-hot);
+  outline-offset: 2px;
+}
+
+/* Code: requests, monospace. */
+.pg-code {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.6rem;
+  background: var(--pg-inset);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pg-code-one {
+  display: block;
+}
+
+.pg-code-gap {
+  margin-top: 0.55rem;
+}
+
+.pg-method,
+.pg-marker {
+  color: var(--pg-hot-ink);
+  font-weight: 600;
+}
+
+/* A small shake for a wrong move (none with reduced motion). */
+@keyframes pg-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.pg .is-shaking {
+  animation: pg-shake 360ms ease;
+}
+
+/* ----- Stage 1: the lane ----- */
+/* Chips slide from right to left (main.js moves them with transform only). The dashed orange
+   window sits in the middle; chips inside it get an orange border. */
+.pg-lane {
+  position: relative;
+  height: 4.4rem;
+  overflow: hidden;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 0.9rem;
+  background: var(--pg-inset);
+}
+
+.pg-window {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 50%;
+  width: clamp(9.5rem, 32%, 15rem);
+  border: 2px dashed var(--pg-hot);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--pg-hot) 7%, transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pg-window span {
+  position: absolute;
+  top: -0.05rem;
+  left: 50%;
+  padding: 0 0.35rem;
+  color: var(--pg-hot-ink);
+  font-family: var(--font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  background: var(--pg-panel);
+  border-radius: 0.3rem;
+}
+
+.pg-chips {
+  position: absolute;
+  inset: 0;
+}
+
+.pg-chip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  margin-top: -1rem;
+  padding: 0.35rem 0.65rem;
+  border: 1.5px solid var(--pg-card-border);
+  border-radius: 0.55rem;
+  background: var(--pg-panel);
+  color: var(--color-text);
+  font: 0.74rem var(--font-label);
+  white-space: nowrap;
+  cursor: pointer;
+  will-change: transform;
+  transition: border-color 120ms ease, opacity 300ms ease, background-color 160ms ease;
+}
+
+.pg-chip.is-inside {
+  border-color: var(--pg-hot);
+}
+
+.pg-chip.is-dropped {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pg-chip.is-caught {
+  border-color: var(--pg-hot);
+  background: var(--pg-hot);
+  color: #1a0d06;
+}
+
+/* ----- Stage 2: request, decoder and door ----- */
+/* The step line above the cards: "1 Decode → 2 Edit → 3 Encode → 4 Put back → 5 Forward". */
+.pg-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+}
+
+.pg-steps li + li::before {
+  margin-right: 0.5rem;
+  content: "→";
+  opacity: 0.6;
+}
+
+.pg-steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.85em;
+}
+
+.pg-steps li.is-done {
+  color: var(--pg-ok-ink);
+}
+
+.pg-steps li.is-current {
+  color: var(--pg-hot-ink);
+  font-weight: 600;
+}
+
+/* The one button to press next pulses softly in orange (a steady border with reduced motion). */
+@keyframes pg-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pg-hot) 55%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--pg-hot) 0%, transparent);
+  }
+}
+
+.pg-btn.is-next {
+  border-color: var(--pg-hot);
+  animation: pg-pulse 1.6s ease-in-out infinite;
+}
+
+.pg-decoder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.7fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+/* The cookie value in the request, and the decoder's drop zone. */
+.pg-slot {
+  display: inline-flex;
+  min-width: 6rem;
+  min-height: 1.7rem;
+  vertical-align: middle;
+  border: 1px dashed transparent;
+  border-radius: 0.45rem;
+}
+
+.pg-slot:empty {
+  border-color: var(--pg-card-border);
+}
+
+.pg-drop {
+  display: grid;
+  place-items: center;
+  min-height: 3.6rem;
+  padding: 0.5rem;
+  border: 1.5px dashed var(--pg-card-border);
+  border-radius: 0.7rem;
+  background: var(--pg-inset);
+}
+
+.pg-drop-hint {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.pg-drop:has(.pg-token) .pg-drop-hint {
+  display: none;
+}
+
+/* Where a dragged token can land. */
+.pg .is-target {
+  border-color: var(--pg-hot);
+  background: color-mix(in srgb, var(--pg-hot) 10%, transparent);
+}
+
+/* The slot flashes green when a token is put back. */
+@keyframes pg-flash {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pg-ok) 70%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+.pg-slot.is-flash {
+  animation: pg-flash 900ms ease;
+}
+
+/* The draggable cookie value. touch-action: none lets a finger drag it without scrolling. */
+.pg-token {
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--pg-hot);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--pg-hot) 16%, transparent);
+  color: var(--pg-hot-ink);
+  font: 600 0.74rem var(--font-label);
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.pg-token.is-dragging {
+  position: relative;
+  z-index: 5;
+  cursor: grabbing;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 25%);
+}
+
+.pg-field-label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+}
+
+.pg-field {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 0.55rem;
+  background: var(--pg-inset);
+  color: var(--color-text);
+  font: 0.82rem var(--font-label);
+}
+
+.pg-decoder .pg-btn[data-pg-putback] {
+  margin-top: 0.6rem;
+}
+
+/* The door: two panels that slide apart over a warm light. */
+.pg-door {
+  position: relative;
+  height: 9rem;
+  overflow: hidden;
+  border: 3px solid color-mix(in srgb, var(--color-text) 30%, transparent);
+  border-bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+
+.pg-door-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 70%, #ffd59a, #ff9f4a 45%, transparent 80%);
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.pg-door-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(180deg, #5b616b, #3d424a);
+  transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 600ms ease;
+}
+
+:root:not([data-theme="dark"]) .pg-door-panel {
+  background: linear-gradient(180deg, #c9cdd3, #a9aeb6);
+}
+
+.pg-door-left {
+  left: 0;
+  border-right: 1px solid rgb(0 0 0 / 25%);
+}
+
+.pg-door-right {
+  right: 0;
+}
+
+.pg-door.is-open .pg-door-glow {
+  opacity: 1;
+}
+
+.pg-door.is-open .pg-door-left {
+  transform: translateX(-100%);
+}
+
+.pg-door.is-open .pg-door-right {
+  transform: translateX(100%);
+}
+
+.pg-door-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.7rem 0 0.2rem;
+  color: var(--pg-bad-ink);
+  font: 600 0.78rem var(--font-label);
+  letter-spacing: 0.12em;
+}
+
+.pg-light {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--pg-bad);
+  box-shadow: 0 0 8px var(--pg-bad);
+}
+
+.pg-door-card.is-granted .pg-door-status {
+  color: var(--pg-ok-ink);
+}
+
+.pg-door-card.is-granted .pg-light {
+  background: var(--pg-ok);
+  box-shadow: 0 0 8px var(--pg-ok);
+}
+
+.pg-door-card .pg-btn {
+  margin-top: 0.6rem;
+}
+
+/* ----- Stage 3: intruder table and keypad ----- */
+.pg-intruder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.pg-progress {
+  height: 3px;
+  margin-top: 0.9rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pg-inset);
+}
+
+.pg-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--pg-hot);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.pg-table-wrap {
+  height: 15rem;
+  margin-top: 0.7rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 0.6rem;
+}
+
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0;
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.pg-table th button {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--pg-card-border);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pg-table th[aria-sort="descending"] button::after {
+  content: " ↓";
+}
+
+.pg-table td {
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--pg-card-border) 60%, transparent);
+}
+
+.pg-table tbody tr {
+  cursor: pointer;
+}
+
+.pg-table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+
+.pg-row-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pg-table tr.is-found {
+  background: color-mix(in srgb, var(--pg-ok) 22%, transparent);
+  color: var(--pg-ok-ink);
+  font-weight: 600;
+}
+
+.pg-locker {
+  text-align: center;
+}
+
+.pg-pin {
+  margin: 0.2rem 0 0.8rem;
+  font: 600 1.6rem var(--font-label);
+  letter-spacing: 0.25em;
+}
+
+.pg-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  max-width: 14rem;
+  margin-inline: auto;
+}
+
+.pg-keypad button {
+  min-height: 2.6rem;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 0.6rem;
+  background: var(--pg-inset);
+  color: var(--color-text);
+  font: 600 1rem var(--font-label);
+  cursor: pointer;
+}
+
+.pg-keypad button:hover {
+  border-color: color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+.pg-keypad [data-key="OK"] {
+  border-color: var(--pg-hot);
+  color: var(--pg-hot-ink);
+}
+
+.pg-locker-status {
+  margin: 0.8rem 0 0;
+  color: var(--color-text-muted);
+  font: 600 0.8rem var(--font-label);
+  letter-spacing: 0.14em;
+}
+
+/* ----- Locker open: four cards fly in one after another ----- */
+.pg-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+@keyframes pg-fly-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pg-item {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--pg-card-border);
+  border-radius: 0.9rem;
+  background: var(--pg-card);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  animation: pg-fly-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.pg-item:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.pg-item:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.pg-item:nth-child(4) {
+  animation-delay: 420ms;
+}
+
+.pg-item-kicker {
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+
+.pg-item-name {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.pg-item.is-opened {
+  border-color: var(--pg-ok);
+  background: color-mix(in srgb, var(--pg-ok) 10%, var(--pg-card));
+}
+
+.pg-item.is-opened .pg-item-kicker {
+  color: var(--pg-ok-ink);
+}
+
+.pg-item-text {
+  min-height: 3em;
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+
+/* ----- Report ----- */
+.pg-rank {
+  margin: 0 0 1rem;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+}
+
+.pg-report {
+  min-height: 10rem;
+}
+
+.pg-findings {
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pg-findings .pg-sev {
+  color: var(--pg-bad-ink);
+  font-weight: 600;
+}
+
+.pg-findings strong {
+  color: var(--color-text);
+}
+
+/* The green, rotated stamp after Submit, under the findings on the right (never over text). */
+.pg-stamp {
+  display: block;
+  width: fit-content;
+  margin: 1rem 0.4rem 0.4rem auto;
+  padding: 0.4rem 0.8rem;
+  border: 3px solid var(--pg-ok);
+  border-radius: 0.4rem;
+  color: var(--pg-ok-ink);
+  font: 700 0.9rem var(--font-label);
+  letter-spacing: 0.12em;
+  transform: rotate(-9deg);
+  background: var(--pg-panel);
+  animation: pg-stamp 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pg-stamp[hidden] {
+  display: none;
+}
+
+@keyframes pg-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+/* ----- Tablets: the door goes under the request and decoder ----- */
+@media (max-width: 980px) {
+  .pg-decoder-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .pg-door-card {
+    grid-column: 1 / -1;
+  }
+
+  .pg-door {
+    max-width: 12rem;
+  }
+
+  .pg-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ----- Phones: everything stacks; the table is 200px tall above the keypad ----- */
+@media (max-width: 640px) {
+  .pg-decoder-grid,
+  .pg-intruder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-table-wrap {
+    height: 200px;
+  }
+
+  .pg-stamp {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .pg-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ----- Reduced motion: no shakes, zooms or slides (main.js also slows the lane) ----- */
+@media (prefers-reduced-motion: reduce) {
+  .pg .is-shaking,
+  .pg-item,
+  .pg-stamp,
+  .pg-btn.is-next {
+    animation: none;
+  }
+
+  /* No pulse: the next button just gets a thicker orange border. */
+  .pg-btn.is-next {
+    box-shadow: 0 0 0 2px var(--pg-hot);
+  }
+
+  .pg-door-panel {
+    transition: opacity 300ms ease;
+  }
+
+  /* The door simply fades open instead of sliding. */
+  .pg-door.is-open .pg-door-left,
+  .pg-door.is-open .pg-door-right {
+    opacity: 0;
+    transform: none;
+  }
+
+  .pg-btn,
+  .pg-chip {
     transition: none;
   }
 }

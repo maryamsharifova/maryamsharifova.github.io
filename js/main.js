@@ -21,8 +21,9 @@
 //  12. Closing laptop at the end of Contact: the lid shuts as the page ends.
 //  13. Security lab: the "Phishing or legit?" email game.
 //  14. Memories (Home only): the warm photo strip.
-//  15. Player card signature: the avatar's signature writes itself once.
-//  16. Home laptop intro (only on index.html):
+//  15. About mini-game ("Play to meet me"): proxy, decoder, intruder and report stages.
+//  16. Player card signature: the avatar's signature writes itself once.
+//  17. Home laptop intro (only on index.html):
 //      a. constants for the balcony photo, perspective, laptop poses and timeline,
 //      b. the homepage copy on the screen and the dive into the hero (updateHeroScene),
 //      c. the typewriter line and the signature greeting,
@@ -2053,6 +2054,862 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   initializeMemories();
+
+  // ===== About mini-game: "Play to meet me" =====
+  // A short pentest simulation under the About bio (about.html and index.html). Four stages:
+  //   1. PROXY: request chips slide through a lane; catch the door request in the window.
+  //   2. DECODER: the badge cookie is Base64; decode it, change the role, encode, put it back
+  //      and forward the request to open the door (drag with mouse or finger, tap, or buttons).
+  //   3. INTRUDER: run 1,000 PIN guesses, spot the one different response, type the PIN.
+  //   Then the locker opens (four cards about me) and the REPORT types itself out.
+  // It is all pretend: nothing leaves the page. Everything that moves (the lane, the attack,
+  // the typing) runs in one animation loop that only runs while the game is on screen and the
+  // tab is visible. Styles: "About mini-game" in style.css.
+  const initializePentestGame = () => {
+    const game = document.querySelector("[data-pentest-game]");
+    if (!game) return;
+    const find = (selector) => game.querySelector(selector);
+    const findAll = (selector) => [...game.querySelectorAll(selector)];
+
+    // ----- Stages, timer and small helpers -----
+    const stages = {
+      proxy: find('[data-stage="proxy"]'),
+      decoder: find('[data-stage="decoder"]'),
+      intruder: find('[data-stage="intruder"]'),
+      locker: find('[data-stage="locker"]'),
+      report: find('[data-stage="report"]'),
+    };
+    // The top bar has four labels; the locker belongs to the INTRUDER label.
+    const stageLabels = findAll("[data-stage-label]");
+    const labelOrder = ["proxy", "decoder", "intruder", "report"];
+    let stage = "proxy";
+    let wrongCatches = 0;
+    let onScreen = false;
+
+    // Delayed steps (the next stage after a short pause). They are cancelled by "Play again".
+    let delayed = [];
+    const later = (callback, delay) => {
+      delayed.push(window.setTimeout(callback, delay));
+    };
+
+    // Show a message in a status line; tone "ok", "bad" or "hot" colours it.
+    const say = (element, text, tone = "") => {
+      element.textContent = text;
+      element.classList.remove("is-ok", "is-bad", "is-hot");
+      if (tone) element.classList.add(`is-${tone}`);
+    };
+
+    // A small shake (none with reduced motion). The class is added on the next frame, so the
+    // animation restarts each time without forcing a layout.
+    const shake = (element) => {
+      if (reducedMotion.matches) return;
+      element.classList.remove("is-shaking");
+      window.requestAnimationFrame(() => element.classList.add("is-shaking"));
+    };
+    game.addEventListener("animationend", (event) => {
+      if (event.animationName === "pg-shake") event.target.classList.remove("is-shaking");
+    });
+
+    // The timer starts on the first interaction and stops when the report is written. The
+    // display only updates while the game is on screen.
+    const timerText = find("[data-pg-timer]");
+    let startTime = 0;
+    let endTime = 0;
+    let timerId = 0;
+    const elapsedSeconds = () => (startTime ? ((endTime || performance.now()) - startTime) / 1000 : 0);
+    const formatTime = (seconds) => {
+      const whole = Math.floor(seconds);
+      return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
+    };
+    const showTime = () => {
+      timerText.textContent = formatTime(elapsedSeconds());
+    };
+    const updateTimerClock = () => {
+      const shouldTick = startTime && !endTime && onScreen && !document.hidden;
+      if (shouldTick && !timerId) timerId = window.setInterval(showTime, 500);
+      if (!shouldTick && timerId) {
+        window.clearInterval(timerId);
+        timerId = 0;
+      }
+      showTime();
+    };
+    const startTimer = () => {
+      if (startTime) return;
+      startTime = performance.now();
+      updateTimerClock();
+    };
+    game.addEventListener("pointerdown", startTimer);
+    game.addEventListener("keydown", startTimer);
+
+    // ----- One animation loop for the whole game -----
+    // Tasks are functions called every frame with the time since the last frame (ms). A task
+    // returns false when it is finished. The loop runs only while the game is on screen and the
+    // tab is visible; paused tasks simply continue later (with no jump in time).
+    const tasks = new Set();
+    let frame = 0;
+    let lastTime = 0;
+    const tick = (now) => {
+      frame = 0;
+      if (!onScreen || document.hidden || !tasks.size) {
+        lastTime = 0;
+        return;
+      }
+      const delta = lastTime ? Math.min(50, now - lastTime) : 16;
+      lastTime = now;
+      tasks.forEach((task) => {
+        if (task(delta) === false) tasks.delete(task);
+      });
+      if (tasks.size) frame = window.requestAnimationFrame(tick);
+      else lastTime = 0;
+    };
+    const wake = () => {
+      if (!frame && onScreen && !document.hidden && tasks.size) frame = window.requestAnimationFrame(tick);
+    };
+    const addTask = (task) => {
+      tasks.add(task);
+      wake();
+    };
+
+    new IntersectionObserver((entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      wake();
+      updateTimerClock();
+    }).observe(game);
+    document.addEventListener("visibilitychange", () => {
+      wake();
+      updateTimerClock();
+    });
+
+    // Switch to a stage: show it, update the top bar and, if the visitor was using the game,
+    // move the focus to the new stage's heading (so keyboard and screen-reader users follow).
+    const showStage = (name) => {
+      const hadFocus = game.contains(document.activeElement);
+      stage = name;
+      Object.entries(stages).forEach(([key, element]) => {
+        element.hidden = key !== name;
+      });
+      const current = labelOrder.indexOf(name === "locker" ? "intruder" : name);
+      stageLabels.forEach((label, index) => {
+        label.classList.toggle("is-current", index === current);
+        label.classList.toggle("is-done", index < current);
+        if (index === current) label.setAttribute("aria-current", "step");
+        else label.removeAttribute("aria-current");
+      });
+      if (hadFocus) stages[name].querySelector(".pg-title").focus({ preventScroll: true });
+      if (name === "proxy") startLane();
+    };
+
+    // ----- Stage 1 · PROXY: the lane -----
+    const lane = find("[data-pg-lane]");
+    const chipLayer = find("[data-pg-chips]");
+    const interceptWindow = find(".pg-window");
+    const proxyMessage = find('[data-pg-msg="proxy"]');
+    const wrongCounter = find("[data-pg-wrong]");
+    const DOOR_REQUEST = "POST /api/door/open";
+    const OTHER_REQUESTS = [
+      "GET /index.html",
+      "GET /css/style.css",
+      "GET /img/logo.png",
+      "GET /api/news",
+      "GET /fonts/inter.woff2",
+      "POST /api/analytics",
+      "GET /js/main.js",
+    ];
+    // Each chip: { element, label, x (px from the lane's left edge), width, inside, gone }.
+    let chips = [];
+    let laneWidth = 0;
+    let windowLeft = 0;
+    let windowRight = 0;
+    let chipsUntilDoor = 0;
+    let lastOther = -1;
+    let caught = false;
+    // Lane and window sizes, measured when the lane starts and when it changes size.
+    const measureLane = () => {
+      laneWidth = lane.clientWidth;
+      const windowWidth = interceptWindow.offsetWidth;
+      windowLeft = (laneWidth - windowWidth) / 2;
+      windowRight = windowLeft + windowWidth;
+    };
+    if ("ResizeObserver" in window) new ResizeObserver(measureLane).observe(lane);
+
+    // Move a chip to its x and mark it when its centre is inside the window.
+    const placeChip = (chip) => {
+      chip.element.style.transform = `translateX(${chip.x}px)`;
+      const centre = chip.x + chip.width / 2;
+      const inside = centre >= windowLeft && centre <= windowRight;
+      if (inside !== chip.inside) {
+        chip.inside = inside;
+        chip.element.classList.toggle("is-inside", inside);
+      }
+    };
+
+    // A new chip enters at the right edge: the door request after every 3 to 5 other requests.
+    const spawnChip = () => {
+      let label;
+      if (chipsUntilDoor <= 0) {
+        label = DOOR_REQUEST;
+        chipsUntilDoor = 3 + Math.floor(Math.random() * 3);
+      } else {
+        let pick = Math.floor(Math.random() * OTHER_REQUESTS.length);
+        if (pick === lastOther) pick = (pick + 1) % OTHER_REQUESTS.length;
+        lastOther = pick;
+        label = OTHER_REQUESTS[pick];
+        chipsUntilDoor -= 1;
+      }
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = "pg-chip";
+      // Moving buttons stay out of the Tab order; Intercept does the same job from the keyboard.
+      element.tabIndex = -1;
+      element.textContent = label;
+      chipLayer.append(element);
+      const chip = { element, label, x: laneWidth, width: element.offsetWidth, inside: false, gone: false, gap: 24 + Math.random() * 46 };
+      chips.push(chip);
+      placeChip(chip);
+    };
+
+    // Every frame: slide the chips left (slower with reduced motion), drop the ones that have
+    // left, and send in the next one once the last has moved far enough.
+    const laneTask = (delta) => {
+      if (stage !== "proxy" || caught) return false;
+      const speed = reducedMotion.matches ? 55 : 105;
+      const step = (speed * delta) / 1000;
+      chips.forEach((chip) => {
+        chip.x -= step;
+        placeChip(chip);
+      });
+      chips = chips.filter((chip) => {
+        if (chip.x + chip.width > 0) return true;
+        chip.element.remove();
+        return false;
+      });
+      const last = chips[chips.length - 1];
+      if (!last || last.x + last.width + last.gap < laneWidth) spawnChip();
+      return true;
+    };
+
+    const startLane = () => {
+      if (caught) return;
+      measureLane();
+      if (!chips.length) {
+        chipsUntilDoor = 2 + Math.floor(Math.random() * 3);
+        spawnChip();
+      }
+      addTask(laneTask);
+    };
+
+    // Judge a chip that was caught inside the window.
+    const judgeChip = (chip) => {
+      if (chip.label === DOOR_REQUEST) {
+        caught = true;
+        chip.element.classList.add("is-caught");
+        say(proxyMessage, "Caught it. The request is held by the proxy.", "ok");
+        later(() => showStage("decoder"), reducedMotion.matches ? 900 : 1400);
+        return;
+      }
+      wrongCatches += 1;
+      wrongCounter.textContent = String(wrongCatches);
+      chip.gone = true;
+      chip.element.classList.add("is-dropped");
+      say(proxyMessage, `That's just ${chip.label}. Not the door.`, "bad");
+    };
+
+    // Intercept: the live chip nearest the window's centre, if any is inside.
+    find("[data-pg-intercept]").addEventListener("click", () => {
+      if (caught) return;
+      const middle = (windowLeft + windowRight) / 2;
+      const inside = chips.filter((chip) => chip.inside && !chip.gone);
+      if (!inside.length) {
+        say(proxyMessage, "Nothing in the window. Wait for it…", "hot");
+        return;
+      }
+      inside.sort((a, b) => Math.abs(a.x + a.width / 2 - middle) - Math.abs(b.x + b.width / 2 - middle));
+      judgeChip(inside[0]);
+    });
+
+    // Clicking (or tapping) a chip: inside the window it counts as a catch; outside it is too
+    // early or too late.
+    chipLayer.addEventListener("click", (event) => {
+      const chip = chips.find((item) => item.element === event.target.closest(".pg-chip"));
+      if (!chip || chip.gone || caught) return;
+      if (!chip.inside) {
+        say(proxyMessage, "Too early or too late.", "bad");
+        shake(lane);
+        return;
+      }
+      judgeChip(chip);
+    });
+
+    // ----- Stage 2 · DECODER -----
+    // Base64 for any text (TextEncoder turns it into bytes first, so non-ASCII also works).
+    const toBase64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+    const fromBase64 = (value) => new TextDecoder().decode(Uint8Array.from(atob(value), (char) => char.charCodeAt(0)));
+    const GUEST_BADGE = toBase64('{"role":"guest"}');
+
+    const requestSlot = find('[data-pg-slot="request"]');
+    const decoderSlot = find('[data-pg-slot="decoder"]');
+    const requestCard = find(".pg-request");
+    const decoderCard = find(".pg-decoder");
+    const field = find("[data-pg-field]");
+    const decoderResult = find("[data-pg-result]");
+    const response = find("[data-pg-response]");
+    const sendButton = find("[data-pg-send]");
+    const putBackButton = find("[data-pg-putback]");
+    const forwardButton = find("[data-pg-forward]");
+    const door = find("[data-pg-door]");
+    const doorCard = find(".pg-door-card");
+    const doorStatus = find("[data-pg-door-status]");
+    const walkButton = find("[data-pg-walk]");
+    // There is only ever one cookie token: in the request or in the decoder.
+    let token = null;
+    let doorOpen = false;
+
+    const tokenIn = (slot) => Boolean(token && slot.contains(token));
+    const updateTokenButtons = () => {
+      sendButton.disabled = !tokenIn(requestSlot);
+      putBackButton.disabled = !tokenIn(decoderSlot);
+    };
+
+    const makeToken = (value) => {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = "pg-token";
+      element.textContent = value;
+      element.dataset.value = value;
+      element.setAttribute("aria-label", `Badge cookie ${value}. Press to move it.`);
+      return element;
+    };
+
+    // ----- The guide: the step line and the one button to press next -----
+    // The current step follows from where the cookie is and whether the text field still
+    // matches it: 1 Decode, 2 Edit, 3 Encode, 4 Put back, 5 Forward. The button for it pulses
+    // (is-next); only one at a time.
+    const stepItems = findAll(".pg-steps li");
+    const STEP_ORDER = ["decode", "edit", "encode", "putback", "forward"];
+    const decodeButton = find("[data-pg-decode]");
+    const encodeButton = find("[data-pg-encode]");
+    const guideButtons = [decodeButton, encodeButton, putBackButton, forwardButton];
+    const STALE_COOKIE = "You changed the text, but the request still has the old cookie. Press Encode, then Put back in request.";
+    // The decoded text of the current token ("" if there is none or it isn't valid).
+    const tokenText = () => {
+      try {
+        return token ? fromBase64(token.dataset.value) : "";
+      } catch {
+        return "";
+      }
+    };
+    // True when the visitor has typed something that is not what the current cookie says.
+    const fieldEdited = () => {
+      const text = field.value.trim();
+      return text !== "" && text !== tokenText().trim();
+    };
+    const updateGuide = () => {
+      let step = "decode";
+      let next = null;
+      if (doorOpen) {
+        step = "done";
+      } else if (fieldEdited()) {
+        step = "encode";
+        next = encodeButton;
+      } else if (tokenIn(decoderSlot)) {
+        if (!field.value.trim()) {
+          next = decodeButton;
+        } else if (token.dataset.value === GUEST_BADGE) {
+          step = "edit";
+        } else {
+          step = "putback";
+          next = putBackButton;
+        }
+      } else if (tokenIn(requestSlot) && token.dataset.value !== GUEST_BADGE) {
+        step = "forward";
+        next = forwardButton;
+      }
+      const current = step === "done" ? STEP_ORDER.length : STEP_ORDER.indexOf(step);
+      stepItems.forEach((item, index) => {
+        item.classList.toggle("is-done", index < current);
+        item.classList.toggle("is-current", index === current);
+      });
+      guideButtons.forEach((button) => button.classList.toggle("is-next", button === next));
+    };
+    field.addEventListener("input", updateGuide);
+
+    // Put the token into the request ("request") or the decoder ("decoder").
+    const placeToken = (where) => {
+      if (!token) return;
+      if (where === "request") {
+        requestSlot.append(token);
+        // A short green flash shows the cookie is back in the request.
+        requestSlot.classList.remove("is-flash");
+        window.requestAnimationFrame(() => requestSlot.classList.add("is-flash"));
+        say(decoderResult, "");
+        say(response, "");
+      } else {
+        decoderSlot.append(token);
+        say(decoderResult, "The cookie is in the decoder. Decode it.", "hot");
+      }
+      updateTokenButtons();
+      updateGuide();
+    };
+    requestSlot.addEventListener("animationend", () => requestSlot.classList.remove("is-flash"));
+
+    sendButton.addEventListener("click", () => placeToken("decoder"));
+    putBackButton.addEventListener("click", () => placeToken("request"));
+
+    // Dragging with pointer events (mouse, pen or finger). A press that hardly moves is a tap,
+    // which moves the token to the other side; a drag drops it on the request or the decoder
+    // card under the pointer, or springs back.
+    let drag = null;
+    let ignoreNextClick = false;
+    const dropTargetAt = (x, y) => [requestCard, decoderCard].find((card) => {
+      const box = card.getBoundingClientRect();
+      return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    });
+    const clearTargets = () => [requestCard, decoderCard].forEach((card) => card.classList.remove("is-target"));
+
+    game.addEventListener("pointerdown", (event) => {
+      const element = event.target.closest(".pg-token");
+      if (!element || event.button > 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      element.setPointerCapture(event.pointerId);
+    });
+    game.addEventListener("pointermove", (event) => {
+      if (!drag || event.pointerId !== drag.id || !token) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      token.classList.add("is-dragging");
+      token.style.transform = `translate(${dx}px, ${dy}px)`;
+      const target = dropTargetAt(event.clientX, event.clientY);
+      [requestCard, decoderCard].forEach((card) => {
+        card.classList.toggle("is-target", card === target && !card.contains(token));
+      });
+    });
+    const endDrag = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (!moved || !token) return;
+      ignoreNextClick = true;
+      token.classList.remove("is-dragging");
+      token.style.removeProperty("transform");
+      const target = event.type === "pointerup" ? dropTargetAt(event.clientX, event.clientY) : null;
+      clearTargets();
+      if (target === requestCard && !tokenIn(requestSlot)) placeToken("request");
+      else if (target === decoderCard && !tokenIn(decoderSlot)) placeToken("decoder");
+    };
+    game.addEventListener("pointerup", endDrag);
+    game.addEventListener("pointercancel", endDrag);
+
+    // A tap (or Enter/Space on the focused token) moves it to the other side.
+    game.addEventListener("click", (event) => {
+      if (!event.target.closest(".pg-token")) return;
+      if (ignoreNextClick) {
+        ignoreNextClick = false;
+        return;
+      }
+      placeToken(tokenIn(requestSlot) ? "decoder" : "request");
+    });
+
+    find("[data-pg-decode]").addEventListener("click", () => {
+      if (!tokenIn(decoderSlot)) {
+        say(decoderResult, "Put the badge cookie in the decoder first.", "bad");
+        return;
+      }
+      try {
+        field.value = fromBase64(token.dataset.value);
+        say(decoderResult, "Decoded. Change the role, then encode it again.", "hot");
+      } catch {
+        say(decoderResult, "That isn't valid Base64.", "bad");
+      }
+      updateGuide();
+    });
+
+    find("[data-pg-encode]").addEventListener("click", () => {
+      const text = field.value.trim();
+      if (!text) {
+        say(decoderResult, "Decode the cookie first.", "bad");
+        return;
+      }
+      try {
+        JSON.parse(text);
+      } catch {
+        say(decoderResult, "That's not valid JSON any more. Check the quotes.", "bad");
+        return;
+      }
+      // The encoded text becomes the new cookie token, waiting in the decoder.
+      token?.remove();
+      token = makeToken(toBase64(text));
+      decoderSlot.append(token);
+      updateTokenButtons();
+      updateGuide();
+      say(decoderResult, "Encoded. Now drag it (or tap it) back into the request.", "ok");
+      // An earlier "you changed the text" hint is out of date now.
+      say(response, "");
+    });
+
+    forwardButton.addEventListener("click", () => {
+      // Edited but not yet encoded and put back: explain instead of a 403.
+      if (fieldEdited()) {
+        say(response, STALE_COOKIE, "hot");
+        return;
+      }
+      if (!tokenIn(requestSlot)) {
+        say(response, "The request has no badge cookie. Put it back first.", "bad");
+        return;
+      }
+      // The role, compared without case and surrounding spaces ("Student " counts as student).
+      let role = "";
+      try {
+        role = String(JSON.parse(fromBase64(token.dataset.value)).role ?? "").trim().toLowerCase();
+      } catch {
+        role = "";
+      }
+      if (role === "guest") {
+        say(response, "403 Forbidden · guests cannot open A-101", "bad");
+        shake(doorCard);
+        return;
+      }
+      if (role === "student" || role === "admin") {
+        const note = role === "admin" ? "\n// admin worked too. Report it, never use it." : "";
+        say(response, `200 OK · door unlocked${note}`, "ok");
+        door.classList.add("is-open");
+        doorOpen = true;
+        updateGuide();
+        doorCard.classList.add("is-granted");
+        doorStatus.textContent = "GRANTED";
+        forwardButton.disabled = true;
+        walkButton.hidden = false;
+        return;
+      }
+      say(response, "400 Bad Request · unknown role", "bad");
+    });
+
+    walkButton.addEventListener("click", () => showStage("intruder"));
+
+    // ----- Stage 3 · INTRUDER -----
+    const attackButton = find("[data-pg-attack]");
+    const progressBar = find("[data-pg-progress]");
+    const rowsBody = find("[data-pg-rows]");
+    const intruderMessage = find('[data-pg-msg="intruder"]');
+    const sortHeaders = findAll("[data-pg-sort]");
+    const pinDisplay = find("[data-pg-pin]");
+    const lockerCard = find("[data-pg-locker]");
+    const lockerStatus = find("[data-pg-locker-status]");
+    const keypadButtons = findAll(".pg-keypad button");
+    const SECRET_PIN = 417;
+    // Every guess: its number, the PIN, the status and the response length. Only PIN 417 differs.
+    const results = Array.from({ length: 1000 }, (_, pin) => ({
+      index: pin + 1,
+      pin,
+      status: pin === SECRET_PIN ? 200 : 401,
+      length: pin === SECRET_PIN ? 1290 : 312 + ((pin * 7) % 3),
+    }));
+    // The table shows at most this many rows (plus the different one), to keep the page light.
+    const ROW_LIMIT = 300;
+    let streamed = 0;
+    let attackRunning = false;
+    let attackDone = false;
+    let pinFound = false;
+
+    const makeRow = (result) => {
+      const row = document.createElement("tr");
+      row.dataset.pin = String(result.pin);
+      if (pinFound && result.pin === SECRET_PIN) row.classList.add("is-found");
+      const cells = [String(result.index), null, String(result.status), String(result.length)];
+      cells.forEach((text, column) => {
+        const cell = document.createElement("td");
+        if (column === 1) {
+          // The payload is a real button, so a row can be chosen from the keyboard too.
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "pg-row-btn";
+          button.textContent = String(result.pin).padStart(3, "0");
+          cell.append(button);
+        } else {
+          cell.textContent = text;
+        }
+        row.append(cell);
+      });
+      return row;
+    };
+
+    // Streams the guesses in batches (about 1.5 seconds for all 1,000).
+    const attackTask = (delta) => {
+      const batch = Math.max(1, Math.round((1000 * delta) / 1500));
+      const rows = document.createDocumentFragment();
+      for (let count = 0; count < batch && streamed < results.length; count += 1) {
+        const result = results[streamed];
+        if (streamed < ROW_LIMIT || result.status === 200) rows.append(makeRow(result));
+        streamed += 1;
+      }
+      rowsBody.append(rows);
+      progressBar.style.transform = `scaleX(${streamed / results.length})`;
+      if (streamed < results.length) return true;
+      attackRunning = false;
+      attackDone = true;
+      say(intruderMessage, "Attack finished: 1,000 requests. One of them is different.", "hot");
+      return false;
+    };
+
+    attackButton.addEventListener("click", () => {
+      if (attackRunning || attackDone) return;
+      attackRunning = true;
+      attackButton.disabled = true;
+      say(intruderMessage, "Attack running…");
+      addTask(attackTask);
+    });
+
+    // Sorting: highest first by the chosen column; the different row is always shown.
+    sortHeaders.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!attackDone) {
+          say(intruderMessage, attackRunning ? "Wait for the attack to finish." : "Start the attack first.", "hot");
+          return;
+        }
+        const key = button.dataset.pgSort;
+        const sorted = [...results].sort((a, b) => b[key] - a[key]);
+        const shown = sorted.slice(0, ROW_LIMIT);
+        if (!shown.some((result) => result.status === 200)) shown.push(results[SECRET_PIN]);
+        rowsBody.replaceChildren(...shown.map(makeRow));
+        rowsBody.closest(".pg-table-wrap").scrollTop = 0;
+        sortHeaders.forEach((header) => header.parentElement.removeAttribute("aria-sort"));
+        button.parentElement.setAttribute("aria-sort", "descending");
+      });
+    });
+
+    // Choosing a row: the 200 one reveals the PIN; the others are all the same.
+    rowsBody.addEventListener("click", (event) => {
+      const row = event.target.closest("tr");
+      if (!row) return;
+      if (Number(row.dataset.pin) === SECRET_PIN) {
+        pinFound = true;
+        row.classList.add("is-found");
+        say(intruderMessage, "Status 200, length 1290: the PIN is 417. Type it on the keypad.", "ok");
+      } else {
+        say(intruderMessage, "Same as all the others.");
+      }
+    });
+
+    // The keypad: three digits, C clears, OK checks.
+    let pinEntry = "";
+    let pinTimer = 0;
+    const showPin = () => {
+      pinDisplay.textContent = [0, 1, 2].map((index) => pinEntry[index] || "_").join(" ");
+    };
+    keypadButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.key;
+        window.clearTimeout(pinTimer);
+        if (key === "C") {
+          pinEntry = "";
+        } else if (key === "OK") {
+          if (pinEntry === String(SECRET_PIN)) {
+            say(lockerStatus, "UNLOCKED", "ok");
+            keypadButtons.forEach((item) => {
+              item.disabled = true;
+            });
+            later(() => showStage("locker"), reducedMotion.matches ? 600 : 1100);
+          } else {
+            say(lockerStatus, "WRONG PIN", "bad");
+            shake(lockerCard);
+            pinTimer = window.setTimeout(() => {
+              pinEntry = "";
+              showPin();
+              say(lockerStatus, "LOCKED");
+            }, 1100);
+          }
+        } else if (pinEntry.length < 3) {
+          pinEntry += key;
+          say(lockerStatus, "LOCKED");
+        }
+        showPin();
+      });
+    });
+
+    // ----- Locker open: four cards about me -----
+    const items = findAll(".pg-item");
+    const itemText = find("[data-pg-item-text]");
+    const toReportButton = find("[data-pg-to-report]");
+    const ITEM_TEXTS = [
+      "Computer Engineering at ADA University in Baku. The campus where most of my projects started.",
+      "Product Security Intern at Bir ecosystem. I test company products the way an attacker would, and triage incoming security reports.",
+      "AI, deeply: how AI agents work under the hood, running LLMs locally, and speech recognition for Azerbaijani.",
+      "Curiosity first: I like to understand how things work and how they break. Then hands-on practice in authorised labs: a 6-week practical cybersecurity program, PortSwigger Academy, TryHackMe and HackTheBox.",
+    ];
+    items.forEach((item) => {
+      item.setAttribute("aria-pressed", "false");
+      item.addEventListener("click", () => {
+        item.classList.add("is-opened");
+        item.setAttribute("aria-pressed", "true");
+        itemText.textContent = ITEM_TEXTS[Number(item.dataset.item)];
+        toReportButton.disabled = !items.every((each) => each.classList.contains("is-opened"));
+      });
+    });
+
+    // ----- Report -----
+    const rankLine = find("[data-pg-rank]");
+    const findingsBox = find("[data-pg-findings]");
+    const findingsForScreenReaders = find("[data-pg-findings-sr]");
+    const stamp = find("[data-pg-stamp]");
+    const submitButton = find("[data-pg-submit]");
+    const reportMessage = find('[data-pg-msg="report"]');
+    // The findings as pieces of text; "sev" pieces are the severity (red), "strong" the titles.
+    const FINDINGS = [
+      ["strong", "Finding 1: Role stored in a client-side cookie (Base64, unsigned)"],
+      ["", "\nSeverity: "], ["sev", "High"],
+      ["", "\nSteps: decode the badge cookie, change \"role\" to \"student\", re-encode"],
+      ["", "\nFix: keep roles on the server; sign or encrypt any cookie"],
+      ["", "\nRef: OWASP A01 Broken Access Control\n\n"],
+      ["strong", "Finding 2: Locker PIN brute-forceable, no rate limiting"],
+      ["", "\nSeverity: "], ["sev", "High"],
+      ["", "\nSteps: 1,000 PIN guesses in seconds; 417 returned 200"],
+      ["", "\nFix: lock after 5 attempts, add delays, use longer codes"],
+      ["", "\nRef: OWASP A07 Identification and Authentication Failures"],
+    ];
+    let typing = null;
+
+    const rankFor = (seconds) => {
+      if (seconds < 90) return "Senior pentester";
+      if (seconds < 180) return "Pentester";
+      if (seconds < 300) return "Junior pentester";
+      return "Curious visitor";
+    };
+
+    // Type the findings out (about 140 characters a second), or show them at once with
+    // reduced motion. Screen readers get the whole text straight away.
+    const typeFindings = () => {
+      const pieces = FINDINGS.map(([kind, text]) => {
+        const element = document.createElement(kind === "strong" ? "strong" : "span");
+        if (kind === "sev") element.className = "pg-sev";
+        findingsBox.append(element);
+        return { element, text };
+      });
+      findingsForScreenReaders.textContent = FINDINGS.map(([, text]) => text).join("");
+      typing = { pieces, piece: 0, chars: 0, budget: 0 };
+      const finish = () => {
+        pieces.forEach((item) => {
+          item.element.textContent = item.text;
+        });
+        typing = null;
+      };
+      typing.finish = finish;
+      if (reducedMotion.matches) {
+        finish();
+        return;
+      }
+      addTask((delta) => {
+        if (!typing) return false;
+        typing.budget += (140 * delta) / 1000;
+        while (typing.budget >= 1 && typing.piece < pieces.length) {
+          const current = pieces[typing.piece];
+          typing.chars += 1;
+          typing.budget -= 1;
+          current.element.textContent = current.text.slice(0, typing.chars);
+          if (typing.chars >= current.text.length) {
+            typing.piece += 1;
+            typing.chars = 0;
+          }
+        }
+        if (typing.piece < pieces.length) return true;
+        typing = null;
+        return false;
+      });
+    };
+
+    toReportButton.addEventListener("click", () => {
+      endTime = performance.now();
+      updateTimerClock();
+      const seconds = elapsedSeconds();
+      rankLine.innerHTML = "";
+      const rank = document.createElement("strong");
+      rank.className = "is-hot";
+      rank.textContent = rankFor(seconds);
+      rankLine.append("Rank: ", rank, ` · Time ${formatTime(seconds)} · Wrong catches: ${wrongCatches}`);
+      showStage("report");
+      typeFindings();
+    });
+
+    submitButton.addEventListener("click", () => {
+      typing?.finish();
+      stamp.hidden = false;
+      submitButton.disabled = true;
+      stageLabels[3].classList.replace("is-current", "is-done");
+      say(reportMessage, "Report submitted. Thanks for playing!", "ok");
+    });
+
+    // ----- Play again: everything back to the start, without reloading the page -----
+    const resetGame = () => {
+      tasks.clear();
+      delayed.forEach((id) => window.clearTimeout(id));
+      delayed = [];
+      window.clearTimeout(pinTimer);
+      // Timer
+      startTime = 0;
+      endTime = 0;
+      updateTimerClock();
+      // Stage 1
+      chips.forEach((chip) => chip.element.remove());
+      chips = [];
+      caught = false;
+      wrongCatches = 0;
+      wrongCounter.textContent = "0";
+      say(proxyMessage, "");
+      // Stage 2
+      token?.remove();
+      token = makeToken(GUEST_BADGE);
+      requestSlot.append(token);
+      field.value = "";
+      say(decoderResult, "");
+      say(response, "");
+      door.classList.remove("is-open");
+      doorOpen = false;
+      doorCard.classList.remove("is-granted");
+      doorStatus.textContent = "DENIED";
+      forwardButton.disabled = false;
+      walkButton.hidden = true;
+      clearTargets();
+      updateTokenButtons();
+      updateGuide();
+      // Stage 3
+      streamed = 0;
+      attackRunning = false;
+      attackDone = false;
+      pinFound = false;
+      rowsBody.replaceChildren();
+      progressBar.style.transform = "scaleX(0)";
+      attackButton.disabled = false;
+      sortHeaders.forEach((header) => header.parentElement.removeAttribute("aria-sort"));
+      say(intruderMessage, "");
+      pinEntry = "";
+      showPin();
+      say(lockerStatus, "LOCKED");
+      keypadButtons.forEach((item) => {
+        item.disabled = false;
+      });
+      // Locker and report
+      items.forEach((item) => {
+        item.classList.remove("is-opened");
+        item.setAttribute("aria-pressed", "false");
+      });
+      itemText.textContent = "Open each item to read it.";
+      toReportButton.disabled = true;
+      typing = null;
+      findingsBox.replaceChildren();
+      findingsForScreenReaders.textContent = "";
+      rankLine.textContent = "";
+      stamp.hidden = true;
+      submitButton.disabled = false;
+      say(reportMessage, "");
+      showStage("proxy");
+    };
+    find("[data-pg-again]").addEventListener("click", resetGame);
+
+    resetGame();
+  };
+
+  initializePentestGame();
+
 
   // ===== Player card signature (Resume) =====
   // The signature in the avatar writes itself once when the card comes into view; the animation
