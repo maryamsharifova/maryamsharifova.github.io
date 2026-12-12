@@ -2443,6 +2443,32 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     field.addEventListener("input", updateGuide);
 
+    // ----- Role hints -----
+    // A gentle hint under the text field once the cookie is decoded, replaced by a stronger one
+    // (same place, never both) if a changed cookie that does not open the door is put back or
+    // forwarded. Neither gives the answer away; the role check itself is in the Forward handler.
+    const roleHint = find("[data-pg-role-hint]");
+    const ROLE_HINT = "Hint: who is allowed into a university? Think about who studies here.";
+    const ROLE_HINT_STRONG = "Still locked. Try the role of someone who studies at ADA.";
+    const showRoleHint = (strong) => {
+      roleHint.hidden = false;
+      roleHint.textContent = strong ? ROLE_HINT_STRONG : ROLE_HINT;
+      roleHint.classList.toggle("is-strong", strong);
+    };
+    const hideRoleHint = () => {
+      roleHint.hidden = true;
+      roleHint.classList.remove("is-strong");
+    };
+    // The cookie's role as the door reads it: without case and surrounding spaces.
+    const roleOf = (value) => {
+      try {
+        return String(JSON.parse(fromBase64(value)).role ?? "").trim().toLowerCase();
+      } catch {
+        return "";
+      }
+    };
+    const opensDoor = (role) => role === "student" || role === "admin";
+
     // Put the token into the request ("request") or the decoder ("decoder").
     const placeToken = (where) => {
       if (!token) return;
@@ -2453,6 +2479,10 @@ document.addEventListener("DOMContentLoaded", () => {
         window.requestAnimationFrame(() => requestSlot.classList.add("is-flash"));
         say(decoderResult, "");
         say(response, "");
+        // Putting back a changed cookie that still would not open the door: the stronger hint.
+        if (!roleHint.hidden && token.dataset.value !== GUEST_BADGE && !opensDoor(roleOf(token.dataset.value))) {
+          showRoleHint(true);
+        }
       } else {
         decoderSlot.append(token);
         say(decoderResult, "The cookie is in the decoder. Decode it.", "hot");
@@ -2529,6 +2559,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         field.value = fromBase64(token.dataset.value);
         say(decoderResult, "Decoded. Change the role, then encode it again.", "hot");
+        if (!roleHint.classList.contains("is-strong")) showRoleHint(false);
       } catch {
         say(decoderResult, "That isn't valid Base64.", "bad");
       }
@@ -2569,12 +2600,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       // The role, compared without case and surrounding spaces ("Student " counts as student).
-      let role = "";
-      try {
-        role = String(JSON.parse(fromBase64(token.dataset.value)).role ?? "").trim().toLowerCase();
-      } catch {
-        role = "";
-      }
+      const role = roleOf(token.dataset.value);
+      // Once the visitor has decoded the cookie, a locked door brings the stronger hint.
+      if (!opensDoor(role) && !roleHint.hidden) showRoleHint(true);
       if (role === "guest") {
         say(response, "403 Forbidden · guests cannot open A-101", "bad");
         shake(doorCard);
@@ -2585,6 +2613,7 @@ document.addEventListener("DOMContentLoaded", () => {
         say(response, `200 OK · door unlocked${note}`, "ok");
         door.classList.add("is-open");
         doorOpen = true;
+        hideRoleHint();
         updateGuide();
         doorCard.classList.add("is-granted");
         doorStatus.textContent = "GRANTED";
@@ -2742,7 +2771,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const itemText = find("[data-pg-item-text]");
     const toReportButton = find("[data-pg-to-report]");
     const ITEM_TEXTS = [
-      "Computer Engineering at ADA University in Baku. The campus where most of my projects started.",
+      "Computer Engineering at ADA University in Baku. Team projects in SITE 1101: AND, OR and NOT logic gates built with transistors on a breadboard, an Hour of AI coding lesson for children, and a LEGO EV3 line-following robot.",
       "Product Security Intern at Bir ecosystem. I test company products the way an attacker would, and triage incoming security reports.",
       "AI, deeply: how AI agents work under the hood, running LLMs locally, and speech recognition for Azerbaijani.",
       "Curiosity first: I like to understand how things work and how they break. Then hands-on practice in authorised labs: a 6-week practical cybersecurity program, PortSwigger Academy, TryHackMe and HackTheBox.",
@@ -2874,6 +2903,7 @@ document.addEventListener("DOMContentLoaded", () => {
       say(response, "");
       door.classList.remove("is-open");
       doorOpen = false;
+      hideRoleHint();
       doorCard.classList.remove("is-granted");
       doorStatus.textContent = "DENIED";
       forwardButton.disabled = false;

@@ -3068,6 +3068,26 @@ b {
   line-height: 1.45;
 }
 
+/* Gentle hints (the role hint in the decoder, the Length hint under the intruder table): the
+   same small, muted monospace as the result lines, wrapping freely on narrow screens. */
+.pg-hint {
+  margin: 0.55rem 0 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pg-hint[hidden] {
+  display: none;
+}
+
+/* The stronger second hint (the door stayed locked) is orange, like the other "next step" cues. */
+.pg-hint.is-strong {
+  color: var(--pg-hot-ink);
+}
+
 .pg .is-ok {
   color: var(--pg-ok-ink);
 }
